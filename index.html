@@ -1,0 +1,4262 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleaning CRM</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8 55%, #0ea5e9);
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top {
+      flex-shrink: 0;
+      background: rgba(7, 89, 133, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 16px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .brand p {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 12px;
+    }
+
+    .user-box {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+
+    .sync-box {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .sync-box:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .tab {
+      border: none;
+      border-radius: 18px;
+      padding: 14px 10px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #334155;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #ffffff, #dbeafe);
+      color: #0f172a;
+    }
+
+    .main {
+      flex: 1;
+      padding: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(241, 245, 249, 0.95));
+    }
+
+    .screen {
+      display: none;
+      height: 100%;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .panel {
+      min-height: calc(100vh - 170px);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .panel-head-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .search-input,
+    .main-input,
+    .main-select,
+    .main-number,
+    .extra-field,
+    .extra-mode,
+    .view-switch,
+    .income-input,
+    .income-select,
+    .expense-input,
+    .expense-select,
+    .worker-select,
+    .chem-input,
+    .stock-input,
+    .stock-select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #fff;
+      color: #0f172a;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    .search-input {
+      width: 220px;
+      max-width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      font-size: 14px;
+    }
+
+    .view-switch {
+      width: 270px;
+      max-width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .main-input,
+    .main-select,
+    .main-number,
+    .income-input,
+    .income-select,
+    .expense-input,
+    .expense-select,
+    .chem-input,
+    .stock-input,
+    .stock-select {
+      height: 52px;
+      padding: 0 14px;
+      font-size: 14px;
+    }
+
+    .worker-select {
+      flex: 1;
+      height: 42px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .extra-field,
+    .extra-mode {
+      height: 42px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+
+    .search-input:focus,
+    .main-input:focus,
+    .main-select:focus,
+    .main-number:focus,
+    .extra-field:focus,
+    .extra-mode:focus,
+    .view-switch:focus,
+    .income-input:focus,
+    .income-select:focus,
+    .expense-input:focus,
+    .expense-select:focus,
+    .worker-select:focus,
+    .chem-input:focus,
+    .stock-input:focus,
+    .stock-select:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #475569, #64748b);
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .btn-complete {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 900;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      flex: 1;
+      overflow: auto;
+      border-radius: 16px;
+      order: -1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table-view {
+      display: none;
+      width: 100%;
+    }
+
+    .table-view.active {
+      display: table;
+    }
+
+    .table-basic {
+      min-width: 1200px;
+    }
+
+    .table-service {
+      min-width: 2200px;
+    }
+
+    .table-income {
+      min-width: 2600px;
+    }
+
+    .table-expense {
+      min-width: 1450px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #64748b;
+      border-bottom: 1px solid #dbe3ee;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    .col-id {
+      min-width: 100px;
+    }
+
+    .col-name {
+      min-width: 180px;
+    }
+
+    .col-phone {
+      min-width: 220px;
+    }
+
+    .col-address {
+      min-width: 240px;
+    }
+
+    .col-date {
+      min-width: 170px;
+    }
+
+    .col-service {
+      min-width: 220px;
+    }
+
+    .col-qty {
+      min-width: 210px;
+    }
+
+    .col-dry {
+      min-width: 280px;
+    }
+
+    .col-extras {
+      min-width: 280px;
+    }
+
+    .col-sum {
+      min-width: 170px;
+    }
+
+    .col-paid {
+      min-width: 140px;
+    }
+
+    .col-delete {
+      min-width: 120px;
+    }
+
+    .col-services-list {
+      min-width: 420px;
+    }
+
+    .col-workers {
+      min-width: 320px;
+    }
+
+    .col-dry-workers {
+      min-width: 320px;
+    }
+
+    .col-salary {
+      min-width: 170px;
+    }
+
+    .col-category {
+      min-width: 760px;
+    }
+
+    .id-box {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .wa-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .wa-link:hover {
+      background: #ecfeff;
+      border-color: #67e8f9;
+    }
+
+    .unit-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unit-badge {
+      min-width: 72px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid #93c5fd;
+      background: #eaf2ff;
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 0 10px;
+      white-space: nowrap;
+    }
+
+    .extras-dropdown {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .extras-button {
+      width: 100%;
+      height: 52px;
+      padding: 0 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 14px;
+      color: #0f172a;
+      text-align: left;
+    }
+
+    .extras-button-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 500px;
+    }
+
+    .extras-button-arrow {
+      font-size: 16px;
+      color: #64748b;
+      margin-left: 10px;
+    }
+
+    .extras-popup {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 100%;
+      min-width: 620px;
+      max-width: 820px;
+      max-height: 520px;
+      overflow: auto;
+      background: #fff;
+      border: 1px solid #dbe3ee;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+      padding: 12px;
+      z-index: 30;
+    }
+
+    .extras-popup.open {
+      display: block;
+    }
+
+    .extra-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    .extra-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .extra-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .extra-check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .extra-check-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: #7c3aed;
+      cursor: pointer;
+    }
+
+    .extra-detail {
+      display: none;
+      margin-top: 10px;
+      grid-template-columns: 90px 1fr 110px 120px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .extra-detail.open {
+      display: grid;
+    }
+
+    .extra-unit-box,
+    .extra-empty-box {
+      height: 42px;
+      border: 1px solid #d6dee9;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+
+    .extra-empty-box {
+      border-style: dashed;
+      color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .sum-box,
+    .income-sum-box,
+    .salary-box,
+    .expense-sum-box {
+      min-width: 140px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .sum-box {
+      min-width: 150px;
+      height: 68px;
+      border-radius: 18px;
+      font-size: 22px;
+    }
+
+    .plus1500-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      border: 1px solid #d6dee9;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      padding: 0 8px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .plus1500-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: #16a34a;
+      cursor: pointer;
+    }
+
+    .services-box {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+      white-space: normal;
+    }
+
+    .workers-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .workers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .worker-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .worker-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .worker-add {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .worker-remove {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .stats-box {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .stat-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .worker-chip-wrap {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .worker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .worker-chip button {
+      border: none;
+      background: #fee2e2;
+      color: #dc2626;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .worker-manager {
+      border: 1px solid #dbe3ee;
+      border-radius: 18px;
+      background: #fff;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .worker-manager-top {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .worker-manager-title {
+      font-weight: 800;
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .expense-delete-btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 800;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #fff;
+    }
+
+    .expense-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .expense-top-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .expense-check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1px solid #dbe3ee;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .expense-check-chip input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #2563eb;
+    }
+
+    .expense-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-section {
+      display: none;
+      border: 1px solid #dbe3ee;
+      border-radius: 16px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .expense-section.show {
+      display: block;
+    }
+
+    .expense-section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .expense-manual-row {
+      display: grid;
+      grid-template-columns: 1fr 170px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .expense-multi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .expense-item-row {
+      display: grid;
+      grid-template-columns: 28px 1.5fr 1fr 150px;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .expense-item-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .expense-item-name {
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .expense-item-meta {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .expense-hint {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .price-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .price-card {
+      border: 1px solid #dbe3ee;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .price-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 16px 30px rgba(37, 99, 235, 0.12);
+    }
+
+    .price-card-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .price-card-price {
+      font-size: 18px;
+      font-weight: 900;
+      color: #1d4ed8;
+      margin-bottom: 12px;
+    }
+
+    .price-card-hint {
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .price-modal,
+    .catalog-modal,
+    .stock-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      z-index: 9999;
+    }
+
+    .price-modal.open,
+    .catalog-modal.open,
+    .stock-modal.open {
+      display: block;
+    }
+
+    .price-modal-overlay,
+    .catalog-modal-overlay,
+    .stock-modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .price-modal-content,
+    .catalog-modal-content,
+    .stock-modal-content {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(980px, calc(100vw - 24px));
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+      background: #fff;
+      border-radius: 24px;
+      border: 1px solid #dbe3ee;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.28);
+      padding: 22px;
+    }
+
+    .price-modal-close,
+    .catalog-modal-close,
+    .stock-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 28px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .price-modal-close:hover,
+    .catalog-modal-close:hover,
+    .stock-modal-close:hover {
+      background: #dbeafe;
+    }
+
+    .price-modal-head {
+      padding-right: 48px;
+      margin-bottom: 16px;
+    }
+
+    .price-modal-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .price-modal-price {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .price-modal-body {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #334155;
+      white-space: pre-line;
+    }
+
+    .catalog-modal-title,
+    .stock-modal-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 16px;
+      padding-right: 52px;
+    }
+
+    .catalog-tabs,
+    .stock-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .catalog-tab,
+    .stock-tab {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .catalog-tab.active,
+    .stock-tab.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+    }
+
+    .catalog-add-box {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .catalog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .catalog-row {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr 140px;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .catalog-info {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .stock-add-box {
+      display: grid;
+      grid-template-columns: 1.2fr 1.5fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stock-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stock-summary-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1.5fr 1fr 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid #dbe3ee;
+      border-radius: 16px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .stock-summary-row.low {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .stock-summary-row.low .stock-badge {
+      background: #fff;
+      border-color: #f87171;
+      color: #b91c1c;
+    }
+
+    .stock-history {
+      margin-top: 12px;
+    }
+
+    .stock-history-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .stock-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stock-history-row {
+      display: grid;
+      grid-template-columns: 140px 1.2fr 1.5fr 1fr 120px;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .empty-box {
+      padding: 16px;
+      text-align: center;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      color: #64748b;
+      background: #f8fafc;
+    }
+
+    @media (max-width: 1300px) {
+      .stats-box {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        overflow: auto;
+      }
+
+      .panel {
+        min-height: auto;
+      }
+
+      .tabs {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .top-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .panel-head,
+      .panel-head-left,
+      .worker-manager-top,
+      .catalog-add-box,
+      .catalog-row,
+      .stock-add-box,
+      .stock-summary-row,
+      .stock-history-row,
+      .expense-manual-row {
+        flex-direction: column;
+        display: flex;
+        align-items: stretch;
+      }
+
+      .expense-item-row {
+        grid-template-columns: 1fr;
+      }
+
+      .search-input,
+      .view-switch {
+        width: 100%;
+      }
+
+      .stats-box {
+        grid-template-columns: 1fr;
+      }
+
+      .price-modal-content,
+      .catalog-modal-content,
+      .stock-modal-content {
+        width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        padding: 18px;
+        border-radius: 18px;
+      }
+
+      .price-modal-title {
+        font-size: 22px;
+      }
+
+      .price-card-title {
+        font-size: 18px;
+      }
+    }
+  </style>
+<script type="module">
+  // Firebase уже инициализируется в основном скрипте ниже
+  // Этот блок оставлен для совместимости, но не используется
+</script>
+</head>
+
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="top-row">
+        <div class="brand">
+          <h1>Cleaning CRM</h1>
+          <p>Клиенты, доходы, расходы и прайс</p>
+        </div>
+        <div class="user-box">Администратор • Онлайн</div>
+      </div>
+
+      <div class="tabs">
+        <button id="tabClients" class="tab active" onclick="openScreen('clients')">Клиенты</button>
+        <button id="tabIncome" class="tab" onclick="openScreen('income')">Доходы</button>
+        <button id="tabExpenses" class="tab" onclick="openScreen('expenses')">Расходы</button>
+        <button id="tabPrice" class="tab" onclick="openScreen('price')">Прайс</button>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
+        <div id="syncStatus" class="sync-box" onclick="manualSync()" title="Нажмите для ручной синхронизации">Синхронизация...</div>
+        <button id="debugBtn" class="btn btn-secondary" style="padding:8px 12px; font-size:12px;" onclick="toggleDebug()">Отладка</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div id="screenClients" class="screen active">
+        <div class="panel">
+          <div style="display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; order: -3; flex-shrink: 0;">
+            <select id="viewSwitch" class="view-switch" onchange="switchView()">
+              <option value="basic">Окно 1: Контакты</option>
+              <option value="service">Окно 2: Услуги</option>
+            </select>
+          </div>
+          <div class="panel-head" style="order: -2;">
+            <div class="panel-head-left">
+              <div class="panel-title">Клиенты</div>
+              <input id="searchId" class="search-input" type="text" placeholder="Поиск по ID клиента"
+                oninput="filterById()">
+            </div>
+            <button class="btn btn-add" onclick="addClient()">+ Добавить клиента</button>
+          </div>
+
+          <div class="table-wrap">
+            <table id="basicTable" class="table-view table-basic active">
+              <thead>
+                <tr>
+                  <th class="col-id">ID</th>
+                  <th class="col-name">Имя</th>
+                  <th class="col-phone">Контакты</th>
+                  <th class="col-address">Адрес</th>
+                  <th class="col-date">Дата записи</th>
+                </tr>
+              </thead>
+              <tbody id="basicTableBody"></tbody>
+            </table>
+
+            <table id="serviceTable" class="table-view table-service">
+              <thead>
+                <tr>
+                  <th class="col-id">ID</th>
+                  <th class="col-name">Имя</th>
+                  <th class="col-service">Основная услуга</th>
+                  <th class="col-qty">Кв/этаж/ед.</th>
+                  <th class="col-dry">Химчистка</th>
+                  <th class="col-extras">Доп. услуги</th>
+                  <th class="col-sum">Сумма</th>
+                  <th class="col-paid">Оплачено</th>
+                  <th class="col-delete">Статус</th>
+                </tr>
+              </thead>
+              <tbody id="serviceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="screenIncome" class="screen">
+        <div class="panel">
+          <div class="stats-box">
+            <div class="stat-card">
+              <div class="stat-title">Общий доход</div>
+              <div id="statTotalIncome" class="stat-value">0.00 ₸</div>
+              <div class="stat-sub">Сумма всех заказов</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title">Зарплата работников</div>
+              <div id="statWorkersSalary" class="stat-value">0.00 ₸</div>
+              <div class="stat-sub">Уборка + химчистка</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title">Зарплата администратора</div>
+              <div id="statAdminSalary" class="stat-value">0.00 ₸</div>
+              <div class="stat-sub">7% с каждого заказа</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-title">Чистая прибыль</div>
+              <div id="statNetIncome" class="stat-value">0.00 ₸</div>
+              <div class="stat-sub">Доход - зп - расходы</div>
+            </div>
+          </div>
+
+          <div class="worker-manager">
+            <div class="worker-manager-top">
+              <div class="worker-manager-title">Список работников</div>
+              <input id="newWorkerName" class="main-input" style="max-width:320px;" placeholder="Имя работника">
+              <button class="btn btn-add" onclick="addWorkerToList()">+ Добавить работника</button>
+            </div>
+            <div id="workersManagerList" class="worker-chip-wrap"></div>
+          </div>
+
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <div class="panel-title">Доходы</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table-income">
+              <thead>
+                <tr>
+                  <th class="col-date">Дата заказа</th>
+                  <th class="col-id">ID клиента</th>
+                  <th class="col-name">Имя клиента</th>
+                  <th class="col-services-list">Перечисление услуг</th>
+                  <th class="col-sum">Общая сумма</th>
+                  <th class="col-workers">Исполнители уборки</th>
+                  <th class="col-dry-workers">Исполнители химчистки</th>
+                  <th class="col-salary">ЗП уборки</th>
+                  <th class="col-salary">ЗП химчистки</th>
+                  <th class="col-salary">Админ 7%</th>
+                  <th class="col-salary">Чистый доход</th>
+                  <th class="col-paid">Оплачен</th>
+                </tr>
+              </thead>
+              <tbody id="incomeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="screenExpenses" class="screen">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <div class="panel-title">Расходы</div>
+            </div>
+            <div class="panel-head-left">
+              <button class="btn btn-secondary" onclick="openCatalogModal('chemistry')">Список позиций</button>
+              <button class="btn btn-secondary" onclick="openStockModal('chemistry')">Остаток</button>
+              <button class="btn btn-add" onclick="addExpense()">+ Добавить расход</button>
+            </div>
+          </div>
+
+          <div class="stat-card" style="margin-bottom:12px;min-height:auto;">
+            <div class="stat-title">Общая сумма расходов</div>
+            <div id="expensesTotalBox" class="stat-value">0.00 ₸</div>
+            <div class="stat-sub">Сумма всех расходов</div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table-expense">
+              <thead>
+                <tr>
+                  <th class="col-date">Дата</th>
+                  <th class="col-category">Категории расходов</th>
+                  <th class="col-sum">Сумма</th>
+                  <th class="col-delete">Удалить</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="screenPrice" class="screen">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <div class="panel-title">Прайс</div>
+            </div>
+          </div>
+          <div id="priceCards" class="price-cards"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="priceModal" class="price-modal">
+    <div class="price-modal-overlay" onclick="closePriceModal()"></div>
+    <div class="price-modal-content" role="dialog" aria-modal="true" aria-labelledby="priceModalTitle">
+      <button class="price-modal-close" type="button" onclick="closePriceModal()">×</button>
+      <div class="price-modal-head">
+        <div id="priceModalTitle" class="price-modal-title">Услуга</div>
+        <div id="priceModalPrice" class="price-modal-price">0 ₸</div>
+      </div>
+      <div id="priceModalBody" class="price-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="catalogModal" class="catalog-modal">
+    <div class="catalog-modal-overlay" onclick="closeCatalogModal()"></div>
+    <div class="catalog-modal-content">
+      <button class="catalog-modal-close" type="button" onclick="closeCatalogModal()">×</button>
+      <div class="catalog-modal-title">Справочник позиций</div>
+
+      <div class="catalog-tabs">
+        <button id="catalogTab_chemistry" class="catalog-tab active" onclick="setCatalogTab('chemistry')">Химия</button>
+        <button id="catalogTab_supplies" class="catalog-tab" onclick="setCatalogTab('supplies')">Расходники</button>
+        <button id="catalogTab_amortization" class="catalog-tab"
+          onclick="setCatalogTab('amortization')">Амортизация</button>
+      </div>
+
+      <div class="catalog-add-box">
+        <input id="catalogNewName" class="chem-input" type="text" placeholder="Название позиции">
+        <input id="catalogNewPrice" class="chem-input" type="number" min="0" step="0.01" placeholder="Цена">
+        <input id="catalogNewQty" class="chem-input" type="number" min="0" step="1" placeholder="Миллилитры">
+        <button class="btn btn-add" onclick="addCatalogItem()">+ Добавить</button>
+      </div>
+
+      <div id="catalogList" class="catalog-list"></div>
+    </div>
+  </div>
+
+  <div id="stockModal" class="stock-modal">
+    <div class="stock-modal-overlay" onclick="closeStockModal()"></div>
+    <div class="stock-modal-content">
+      <button class="stock-modal-close" type="button" onclick="closeStockModal()">×</button>
+      <div class="stock-modal-title">Остатки</div>
+
+      <div class="stock-tabs">
+        <button id="stockTab_chemistry" class="stock-tab active" onclick="setStockTab('chemistry')">Химия</button>
+        <button id="stockTab_supplies" class="stock-tab" onclick="setStockTab('supplies')">Расходники</button>
+        <button id="stockTab_amortization" class="stock-tab" onclick="setStockTab('amortization')">Амортизация</button>
+      </div>
+
+      <div class="stock-add-box">
+        <input id="stockDate" class="stock-input" type="date">
+        <select id="stockItemSelect" class="stock-select"></select>
+        <input id="stockQty" class="stock-input" type="number" min="0" step="1" placeholder="Сколько пришло (мл)">
+        <input id="stockNote" class="stock-input" type="text" placeholder="Комментарий">
+        <button class="btn btn-add" onclick="addStockEntry()">+ Приход</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#0f172a;">
+          <input id="stockLowFilter" type="checkbox" onchange="renderStockModal()">
+          Показывать только мало/нет
+        </label>
+      </div>
+
+      <div id="stockSummaryList" class="stock-summary-list"></div>
+
+      <div class="stock-history">
+        <div class="stock-history-title">История прихода</div>
+        <div id="stockHistoryList" class="stock-history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      enableIndexedDbPersistence,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAiFF3hKAFqulnn1LTuXxOUsw0pSrYK9oQ",
+      authDomain: "klining-fc603.firebaseapp.com",
+      databaseURL: "https://klining-fc603-default-rtdb.firebaseio.com",
+      projectId: "klining-fc603",
+      storageBucket: "klining-fc603.firebasestorage.app",
+      messagingSenderId: "1088033875509",
+      appId: "1:1088033875509:web:253404e9bb3f84b56bb37c",
+      measurementId: "G-6PKJVFC71D"
+    };
+
+    const FIREBASE_SETTINGS = {
+      collection: "cleaning_crm",
+      documentId: "clients_data"
+    };
+
+    let firebaseApp = null;
+    let firebaseDb = null;
+    let firebaseEnabled = false;
+    let firebaseInitialized = false;
+    let firebaseSaveTimer = null;
+    let isApplyingRemoteData = false;
+    let firebaseUnsubscribe = null;
+    let lastLocalSyncTime = 0;
+    let firebaseAnalytics = null;
+    const SYNC_CHECK_INTERVAL = 3000; // 3 секунды
+
+    let clientCounter = 1003;
+    let incomeCounter = 1;
+    let expenseCounter = 1;
+    let catalogCounter = 1;
+    let stockEntryCounter = 1;
+
+    const STORAGE_KEY = "cleaning_crm_full_v5_stock_ml_local";
+
+    const clients = [];
+    const incomes = [];
+    const workers = [];
+    const expenses = [];
+    const catalogItems = [];
+    const stockEntries = [];
+
+    let currentCatalogTab = "chemistry";
+    let currentStockTab = "chemistry";
+
+    const MAIN_SERVICES = [
+      { value: "500", name: "Влажная уборка", unit: "кв.м", price: 500 },
+      { value: "800", name: "Генеральная уборка", unit: "кв.м", price: 800 },
+      { value: "950", name: "После ремонта", unit: "кв.м", price: 950 },
+      { value: "850", name: "Коммерческие помещения, офисы и т.д.", unit: "кв.м", price: 850 },
+      { value: "3000", name: "Подъезды", unit: "этаж", price: 3000 }
+    ];
+
+    const EXTRA_TEMPLATES = [
+      { name: "Мойка посуды", type: "simple", price: 5000 },
+      { name: "Вытяжка", type: "mode", inside: 2500, full: 5000 },
+      { name: "Духовка", type: "mode", inside: 2500, full: 5000 },
+      { name: "Микроволновая печь", type: "mode", inside: 1500, full: 3000 },
+      { name: "Посудомоечная машина", type: "mode", inside: 2000, full: 4000 },
+      { name: "Холодильник", type: "mode", inside: 2500, full: 5000 },
+      { name: "Чайник", type: "mode", inside: 1000, full: 2000 },
+      { name: "Мойка люстр", type: "manual", price: 0 },
+      { name: "Мойка натяжных потолков", type: "ceiling", normal: 400, stains: 450 },
+      { name: "Мойка стен", type: "area", price: 350, unit: "кв.м" },
+      { name: "Мойка полов", type: "area", price: 350, unit: "кв.м" },
+      { name: "Генеральная уборка кухни", type: "kitchen", normal: 2500, hard: 3500 },
+      { name: "Генеральная уборка санузла", type: "area", price: 2500, unit: "кв.м" },
+      { name: "Мойка стенки/спального шкафа", type: "simple", price: 4000 },
+      {
+        name: "Мойка окон",
+        type: "windowType",
+        prices: {
+          "Двухстворчатые": 4000,
+          "Трёхстворчатые": 5000,
+          "Панорама": 8000
+        }
+      },
+      {
+        name: "Мойка балкона",
+        type: "balconyType",
+        prices: {
+          "Блок": 5000,
+          "Стандарт": 8000,
+          "Лоджия": 10000,
+          "Панорама": 12000
+        }
+      }
+    ];
+
+    const DRYCLEAN_TEMPLATES = [
+      { name: "Кресло", prices: { "Стандарт": 3500 } },
+      { name: "Диван", prices: { "2-х местный": 7000, "3-х местный": 10500, "4-х местный": 14000 } },
+      { name: "Матрас", prices: { "1 местный": 6000, "1,5 местный": 8000, "2 местный": 10000 } },
+      { name: "Стул", prices: { "Со спинкой": 1200, "Без спинки": 1000, "Кресло": 2000 } },
+      { name: "Подушка", prices: { "Стандарт": 1000 } }
+    ];
+
+    const PRICE_DETAILS = [
+      {
+        name: "Влажная уборка",
+        price: "500 тг / кв.м",
+        description: `Во всех помещениях:
+• Влажная уборка от пыли всех доступных поверхностей: столы, навесные полки, тумбы, комоды, стенки, прихожии, фасады мебели и бытовой техники. Подоконники, двери, дверные ручки, розетки, выключатели, настольные лампы, светильники, торшеры
+• Чистка зеркал и стёкол
+• Расстановка вещей по своим местам
+• Сухая чистка полов и ковров пылесосом
+• Мойка полов и плинтусов
+
+Кухня:
+• Влажная уборка фасадов кухонного гарнитура, столешницы, плиты, духового шкафа, микроволновой печи, холодильника (снаружи), обеденного стола, стульев
+• Чистка дезинфицирующими средствами раковины и крана
+
+Санузел:
+• Удаление пыли с полок, батарей, держателей полотенец и туалетной бумаги
+• Мойка мыльниц и стаканов под щётки
+• Чистка дезинфицирующими средствами раковины, ванны, душевой кабины, унитаза, кранов, смесителя, лейки
+• Вынос бытового мусора`
+      },
+      {
+        name: "Генеральная уборка",
+        price: "800–850 тг / кв.м",
+        description: `Что входит в услугу:
+• Обеспыливание стен (там, где стены моющие, моем)
+• Влажная уборка от пыли всех открытых поверхностей: столы, навесные полки, тумбы, комоды, стенки, прихожии и т.д.
+• Двери, дверные ручки, розетки, выключатели
+• Удаление пыли с предметов интерьера
+• Расстановка вещей по своим местам
+• Мойка подоконников, чистка радиаторов с обработкой пара
+• Мойка фасадов шкафов (снаружи)
+• Мойка простых люстр, бра, спотов
+• Сухая чистка мягкой мебели, ковров, полов пылесосом
+• Мойка полов и плинтусов
+
+Кухня:
+• Чистка кафеля (фартук), столешницы
+• Тщательная чистка бытовой техники снаружи: плита, духовой шкаф, вытяжка, микроволновая печь, холодильник, чайник
+• Мойка кухонного гарнитура снаружи
+• Чистка дезинфицирующими средствами раковины и крана, удаление известковых отложений
+
+Санузел:
+• Удаление пыли с полок, фасадов шкафов, батарей, держателей полотенец, туалетной бумаги, бойлера, системы вентиляции, стиральной машины, урны
+• Мойка стен, кафеля от потолка до пола
+• Мойка осветительных приборов (бра, спотов)
+• Мойка мыльниц, стаканов под щётки
+• Полировка зеркал и стёкол
+• Чистка дезинфицирующими средствами раковины, ванны, душевой кабины, унитаза, кранов, смесителя, лейки, удаление известковых отложений
+• Вынос бытового мусора`
+      },
+      {
+        name: "После ремонта",
+        price: "950 тг / кв.м",
+        description: `Во всех помещениях:
+• Удаление следов клея, краски, эмульсии, шпатлёвки, скотча
+• Сборка строительного мусора в мешки (не выносим, оставляем около входной двери)
+• Снятие плёнки с предметов мебели
+• Обеспыливание стен и потолков
+• Удаление пыли со всех крупных предметов (если имеются)
+• Мойка полов и плинтусов
+• Мойка окон с двух сторон (если позволяют погодные условия), размер окна стандарт. Если окно больше стандартного — дополнительная стоимость
+• Чистка радиаторов
+• Мойка межкомнатных дверей, дверных коробок, ручек, розеток, выключателей
+• Мойка входной двери с двух сторон
+• Мойка кафеля и осветительных приборов
+• Дезинфекция сантехники (раковины, ванны, душевой кабины, унитаза, кранов, смесителя, лейки)
+• Полировка стёкол и зеркал`
+      },
+      {
+        name: "Коммерческие помещения, офисы и т.д.",
+        price: "750–850 тг / кв.м",
+        description: `Что входит в услугу:
+• Влажная уборка рабочих поверхностей (столы, тумбы, полки, открытые шкафы)
+• Удаление пыли с техники, мебели, подоконников, дверей, дверных ручек, розеток, выключателей, картинных рам
+• Сухая и влажная уборка полов
+• Чистка зеркал и стеклянных перегородок
+• Вынос бытового мусора, замена пакетов
+
+Санузел:
+• Дезинфекция сантехники (раковина, кран, унитаз)
+• Полировка зеркал
+• Мойка полов
+• Вынос бытового мусора, замена пакетов`
+      },
+      {
+        name: "Подъезды",
+        price: "этаж 3 квартиры — от 3000 тг, этаж 4 квартиры — от 4000 тг",
+        description: `Что входит в услугу:
+• Мойка входной группы (входные двери, тамбур)
+• Подметание и мойка полов (площадки, лестничные пролёты, чердачные лестницы)
+• Удаление пыли с дверей, почтовых ящиков, кнопок домофона
+• Мойка перил, поручней, стен, подоконников
+• Вынос мелкого мусора`
+      }
+    ];
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatMoney(value) {
+      return (Number(value) || 0).toLocaleString("ru-RU", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " ₸";
+    }
+
+    function formatQty(value) {
+      return (Number(value) || 0).toLocaleString("ru-RU", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function openScreen(name) {
+      document.getElementById("screenClients").classList.toggle("active", name === "clients");
+      document.getElementById("screenIncome").classList.toggle("active", name === "income");
+      document.getElementById("screenExpenses").classList.toggle("active", name === "expenses");
+      document.getElementById("screenPrice").classList.toggle("active", name === "price");
+
+      document.getElementById("tabClients").classList.toggle("active", name === "clients");
+      document.getElementById("tabIncome").classList.toggle("active", name === "income");
+      document.getElementById("tabExpenses").classList.toggle("active", name === "expenses");
+      document.getElementById("tabPrice").classList.toggle("active", name === "price");
+    }
+
+    function switchView() {
+      const mode = document.getElementById("viewSwitch").value;
+      document.getElementById("basicTable").classList.toggle("active", mode === "basic");
+      document.getElementById("serviceTable").classList.toggle("active", mode === "service");
+    }
+
+    function getServiceUnitByValue(value) {
+      return MAIN_SERVICES.find(item => item.value === String(value))?.unit || "кв.м";
+    }
+
+    function getServiceNameByValue(value) {
+      return MAIN_SERVICES.find(item => item.value === String(value))?.name || "Услуга";
+    }
+
+    function getMainServicePercent(serviceValue, workerCount) {
+      const key = String(serviceValue);
+      const count = Number(workerCount) || 0;
+
+      if (key === "500") return count >= 2 ? 35 : count === 1 ? 30 : 0;
+      if (key === "800" || key === "950") return count >= 2 ? 40 : count === 1 ? 35 : 0;
+      if (key === "850" || key === "3000") return count >= 2 ? 35 : count === 1 ? 30 : 0;
+      return 0;
+    }
+
+    function getDrycleanPercent(workerCount) {
+      const count = Number(workerCount) || 0;
+      if (count >= 2) return 35;
+      if (count === 1) return 30;
+      return 0;
+    }
+
+    function updatePhoneLinkById(id) {
+      const client = clients.find(c => c.id === id);
+      if (!client) return;
+
+      const cleaned = (client.phone || "").replace(/\D/g, "");
+      const link = document.querySelector(`.wa-link[data-id="${id}"]`);
+      if (!link) return;
+
+      if (cleaned) {
+        link.href = `https://wa.me/${cleaned}`;
+        link.textContent = "Открыть WhatsApp";
+      } else {
+        link.href = "#";
+        link.textContent = "Введите номер";
+      }
+    }
+
+    function closeAllExtras() {
+      document.querySelectorAll(".extras-popup").forEach(popup => popup.classList.remove("open"));
+    }
+
+    function toggleExtrasPopup(button) {
+      const popup = button.parentElement.querySelector(".extras-popup");
+      const opened = popup.classList.contains("open");
+      closeAllExtras();
+      if (!opened) popup.classList.add("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".extras-dropdown")) {
+        closeAllExtras();
+      }
+    });
+
+    function buildExtraFields(extra) {
+      if (extra.type === "simple" || extra.type === "manual") {
+        return `
+        <input class="extra-field extra-qty" type="number" min="0" value="0" disabled placeholder="Кол-во">
+        <div class="extra-empty-box">—</div>
+        <input class="extra-field extra-price" type="number" min="0" value="${extra.price}" placeholder="Цена">
+        <div class="extra-unit-box">₸</div>
+      `;
+      }
+
+      if (extra.type === "mode") {
+        return `
+        <input class="extra-field extra-qty" type="number" min="0" value="0" disabled placeholder="Кол-во">
+        <select class="extra-mode">
+          <option value="${extra.inside}">Внутри</option>
+          <option value="${extra.full}">Полностью</option>
+        </select>
+        <input class="extra-field extra-price" type="number" min="0" value="${extra.inside}" placeholder="Цена">
+        <div class="extra-unit-box">₸</div>
+      `;
+      }
+
+      if (extra.type === "area") {
+        return `
+        <input class="extra-field extra-qty" type="number" min="0" value="0" disabled placeholder="${extra.unit}">
+        <div class="extra-empty-box">${extra.unit}</div>
+        <input class="extra-field extra-price" type="number" min="0" value="${extra.price}" placeholder="Цена">
+        <div class="extra-unit-box">₸</div>
+      `;
+      }
+
+      if (extra.type === "ceiling") {
+        return `
+        <input class="extra-field extra-qty" type="number" min="0" value="0" disabled placeholder="кв.м">
+        <select class="extra-mode">
+          <option value="${extra.normal}">Без пятен</option>
+          <option value="${extra.stains}">Есть пятна</option>
+        </select>
+        <input class="extra-field extra-price" type="number" min="0" value="${extra.normal}" placeholder="Цена">
+        <div class="extra-unit-box">₸</div>
+      `;
+      }
+
+      if (extra.type === "kitchen") {
+        return `
+        <input class="extra-field extra-qty" type="number" min="0" value="0" disabled placeholder="кв.м">
+        <select class="extra-mode">
+          <option value="${extra.normal}">Среднее</option>
+          <option value="${extra.hard}">Стойкие</option>
+        </select>
+        <input class="extra-field extra-price" type="number" min="0" value="${extra.normal}" placeholder="Цена">
+        <div class="extra-unit-box">₸</div>
+      `;
+      }
+
+      if (extra.type === "windowType" || extra.type === "balconyType") {
+        const options = Object.entries(extra.prices)
+          .map(([name, price]) => `<option value="${price}">${name}</option>`)
+          .join("");
+        const first = Object.values(extra.prices)[0];
+        return `
+        <input class="extra-field extra-qty" type="number" min="0" value="0" disabled placeholder="Кол-во">
+        <select class="extra-mode">${options}</select>
+        <input class="extra-field extra-price" type="number" min="0" value="${first}" placeholder="Цена">
+        <div class="extra-unit-box">₸</div>
+      `;
+      }
+
+      return "";
+    }
+
+    function extrasHtml(clientId) {
+      return `
+      <div class="extras-dropdown">
+        <button type="button" class="extras-button" onclick="toggleExtrasPopup(this)">
+          <span class="extras-button-label">Выбрать доп. услуги</span>
+          <span class="extras-button-arrow">▾</span>
+        </button>
+        <div class="extras-popup">
+          ${EXTRA_TEMPLATES.map(extra => `
+            <div class="extra-card" data-name="${extra.name}">
+              <div class="extra-top">
+                <label class="extra-check-label">
+                  <input type="checkbox" class="extra-check" data-id="${clientId}">
+                  ${extra.name}
+                </label>
+              </div>
+              <div class="extra-detail">
+                ${buildExtraFields(extra)}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    }
+
+    function drycleanHtml(clientId) {
+      return `
+      <div class="extras-dropdown">
+        <button type="button" class="extras-button" onclick="toggleExtrasPopup(this)">
+          <span class="extras-button-label">Выбрать химчистку</span>
+          <span class="extras-button-arrow">▾</span>
+        </button>
+        <div class="extras-popup">
+          ${DRYCLEAN_TEMPLATES.map(item => {
+        const options = Object.entries(item.prices)
+          .map(([name, price]) => `<option value="${price}">${name}</option>`)
+          .join("");
+
+        const firstPrice = Object.values(item.prices)[0];
+
+        return `
+              <div class="extra-card" data-name="${item.name}">
+                <div class="extra-top">
+                  <label class="extra-check-label">
+                    <input type="checkbox" class="dry-check" data-id="${clientId}">
+                    ${item.name}
+                  </label>
+                </div>
+                <div class="extra-detail">
+                  <input class="extra-field dry-qty" type="number" min="0" value="0" disabled placeholder="Кол-во">
+                  <select class="extra-mode dry-type">${options}</select>
+                  <input class="extra-field dry-price" type="number" min="0" value="${firstPrice}" placeholder="Цена">
+                  <label class="plus1500-label">
+                    <input type="checkbox" class="dry-plus">
+                    +1500
+                  </label>
+                </div>
+              </div>
+            `;
+      }).join("")}
+        </div>
+      </div>
+    `;
+    }
+
+    function createBasicRow(client) {
+      const tr = document.createElement("tr");
+      tr.dataset.clientId = client.id;
+      tr.innerHTML = `
+      <td><div class="id-box">${client.id}</div></td>
+      <td><input class="main-input name-input" data-id="${client.id}" value="${escapeHtml(client.name || "")}" placeholder="Имя клиента"></td>
+      <td>
+        <input class="main-input phone-input" data-id="${client.id}" value="${escapeHtml(client.phone || "")}" placeholder="7707...">
+        <a class="wa-link" data-id="${client.id}" href="#" target="_blank">Введите номер</a>
+      </td>
+      <td><input class="main-input address-input" data-id="${client.id}" value="${escapeHtml(client.address || "")}" placeholder="Адрес"></td>
+      <td><input class="main-input date-input" data-id="${client.id}" type="datetime-local" value="${client.date || ""}"></td>
+    `;
+      return tr;
+    }
+
+    function createServiceRow(client) {
+      const tr = document.createElement("tr");
+      tr.dataset.clientId = client.id;
+      tr.innerHTML = `
+      <td><div class="id-box">${client.id}</div></td>
+      <td><input class="main-input name-input" data-id="${client.id}" value="${escapeHtml(client.name || "")}" placeholder="Имя клиента"></td>
+      <td>
+        <select class="main-select main-service" data-id="${client.id}">
+          ${MAIN_SERVICES.map(service => `<option value="${service.value}">${service.name}</option>`).join("")}
+        </select>
+      </td>
+      <td>
+        <div class="unit-wrap">
+          <input class="main-number service-qty" data-id="${client.id}" type="number" min="0" value="${client.qty || ""}" placeholder="0">
+          <div class="unit-badge">${getServiceUnitByValue(client.serviceValue)}</div>
+        </div>
+      </td>
+      <td>${drycleanHtml(client.id)}</td>
+      <td>${extrasHtml(client.id)}</td>
+      <td><div class="sum-box">${formatMoney(0)}</div></td>
+      <td>
+        <select class="main-select paid-select" data-id="${client.id}">
+          <option value="Да">Да</option>
+          <option value="Нет">Нет</option>
+        </select>
+      </td>
+      <td><button class="btn btn-danger" onclick="deleteClient('${client.id}')" type="button">Удалить</button></td>
+    `;
+
+      tr.querySelector(".main-service").value = client.serviceValue || "500";
+      tr.querySelector(".paid-select").value = client.paid || "Да";
+      return tr;
+    }
+
+    function createIncomeRow(order) {
+      Object.assign(order, calculateOrderSalaries(order));
+
+      const tr = document.createElement("tr");
+      tr.dataset.incomeId = order.id;
+
+      tr.innerHTML = `
+      <td><input class="income-input income-date" data-id="${order.id}" type="datetime-local" value="${order.orderDate || ""}"></td>
+      <td><div class="id-box">${order.clientId}</div></td>
+      <td><input class="income-input income-name" data-id="${order.id}" value="${escapeHtml(order.clientName || "")}"></td>
+      <td><div class="services-box">${order.servicesText || ""}</div></td>
+      <td><div class="income-sum-box">${formatMoney(order.total || 0)}</div></td>
+      <td>
+        <div class="workers-wrap">
+          <div class="workers-list" id="mainWorkersList-${order.id}"></div>
+          <button class="btn btn-add" style="padding:10px 12px;font-size:13px;" onclick="addWorker('${order.id}', 'main')">+ Уборка</button>
+        </div>
+      </td>
+      <td>
+        <div class="workers-wrap">
+          <div class="workers-list" id="dryWorkersList-${order.id}"></div>
+          <button class="btn btn-add" style="padding:10px 12px;font-size:13px;" onclick="addWorker('${order.id}', 'dry')">+ Химчистка</button>
+        </div>
+      </td>
+      <td><div class="salary-box">${formatMoney(order.mainSalary || 0)}</div></td>
+      <td><div class="salary-box">${formatMoney(order.drySalary || 0)}</div></td>
+      <td><div class="salary-box">${formatMoney(order.adminSalary || 0)}</div></td>
+      <td><div class="salary-box">${formatMoney(order.netIncome || 0)}</div></td>
+      <td>
+        <select class="income-select income-paid" data-id="${order.id}">
+          <option value="Да">Да</option>
+          <option value="Нет">Нет</option>
+        </select>
+      </td>
+    `;
+
+      setTimeout(() => {
+        renderWorkers(order.id, "main");
+        renderWorkers(order.id, "dry");
+        const paidSelect = tr.querySelector(".income-paid");
+        if (paidSelect) paidSelect.value = order.paid || "Да";
+      }, 0);
+
+      return tr;
+    }
+
+    function createExpenseRow(expense) {
+      const tr = document.createElement("tr");
+      tr.dataset.expenseId = expense.id;
+
+      tr.innerHTML = `
+      <td>
+        <input class="expense-input expense-date" data-id="${expense.id}" type="date" value="${expense.date || ""}">
+      </td>
+
+      <td>
+        <div class="expense-entry">
+          <div class="expense-top-checks">
+            <label class="expense-check-chip">
+              <input type="checkbox" class="expense-section-check" data-id="${expense.id}" data-section="chemistry" ${expense.sections?.chemistry?.enabled ? "checked" : ""}>
+              Химия
+            </label>
+
+            <label class="expense-check-chip">
+              <input type="checkbox" class="expense-section-check" data-id="${expense.id}" data-section="road" ${expense.sections?.road?.enabled ? "checked" : ""}>
+              Дорога
+            </label>
+
+            <label class="expense-check-chip">
+              <input type="checkbox" class="expense-section-check" data-id="${expense.id}" data-section="amortization" ${expense.sections?.amortization?.enabled ? "checked" : ""}>
+              Амортизация
+            </label>
+
+            <label class="expense-check-chip">
+              <input type="checkbox" class="expense-section-check" data-id="${expense.id}" data-section="supplies" ${expense.sections?.supplies?.enabled ? "checked" : ""}>
+              Расходники
+            </label>
+          </div>
+
+          <div class="expense-sections">
+            <div class="expense-section ${expense.sections?.chemistry?.enabled ? "show" : ""}" id="expenseSection_${expense.id}_chemistry">
+              <div class="expense-section-title">Химия</div>
+              <div id="expenseChemList_${expense.id}" class="expense-multi-list"></div>
+              <div class="expense-hint">Отметь галочкой нужную химию и укажи сколько потратил в миллилитрах.</div>
+            </div>
+
+            <div class="expense-section ${expense.sections?.road?.enabled ? "show" : ""}" id="expenseSection_${expense.id}_road">
+              <div class="expense-section-title">Дорога</div>
+              <div class="expense-manual-row">
+                <input class="expense-input expense-road-note" data-id="${expense.id}" type="text" placeholder="Комментарий" value="${escapeHtml(expense.sections?.road?.note || "")}">
+                <input class="expense-input expense-road-amount" data-id="${expense.id}" type="number" min="0" step="0.01" placeholder="Сумма" value="${Number(expense.sections?.road?.amount) || 0}">
+              </div>
+            </div>
+
+            <div class="expense-section ${expense.sections?.amortization?.enabled ? "show" : ""}" id="expenseSection_${expense.id}_amortization">
+              <div class="expense-section-title">Амортизация</div>
+              <div id="expenseAmortizationList_${expense.id}" class="expense-multi-list"></div>
+              <div class="expense-hint">Пример: пылесос, пароочиститель.</div>
+            </div>
+
+            <div class="expense-section ${expense.sections?.supplies?.enabled ? "show" : ""}" id="expenseSection_${expense.id}_supplies">
+              <div class="expense-section-title">Расходники</div>
+              <div id="expenseSuppliesList_${expense.id}" class="expense-multi-list"></div>
+              <div class="expense-hint">Пример: швабры, вёдра, тряпки.</div>
+            </div>
+          </div>
+        </div>
+      </td>
+
+      <td>
+        <div class="expense-sum-box">${formatMoney(calculateExpenseAmount(expense))}</div>
+      </td>
+
+      <td>
+        <button class="expense-delete-btn" onclick="deleteExpense('${expense.id}')">Удалить</button>
+      </td>
+    `;
+
+      setTimeout(() => {
+        renderExpenseCategoryItems(expense.id, "chemistry");
+        renderExpenseCategoryItems(expense.id, "amortization");
+        renderExpenseCategoryItems(expense.id, "supplies");
+        syncExpenseInputs();
+        updateExpenseRow(expense.id, false);
+      }, 0);
+
+      return tr;
+    }
+
+    function renderTables() {
+      const basicBody = document.getElementById("basicTableBody");
+      const serviceBody = document.getElementById("serviceTableBody");
+
+      basicBody.innerHTML = "";
+      serviceBody.innerHTML = "";
+
+      clients.forEach(client => {
+        basicBody.appendChild(createBasicRow(client));
+        serviceBody.appendChild(createServiceRow(client));
+      });
+
+      syncClientInputs();
+      restoreExtrasState();
+      restoreDrycleanState();
+      updateStats();
+      filterById();
+      syncIncomeFromClients();
+    }
+
+    function renderIncomeTable() {
+      const incomeBody = document.getElementById("incomeTableBody");
+      incomeBody.innerHTML = "";
+
+      incomes.forEach(order => {
+        incomeBody.appendChild(createIncomeRow(order));
+      });
+
+      setTimeout(syncIncomeInputs, 0);
+    }
+
+    function renderExpensesTable() {
+      const body = document.getElementById("expensesTableBody");
+      body.innerHTML = "";
+
+      expenses.forEach(expense => {
+        body.appendChild(createExpenseRow(expense));
+      });
+
+      setTimeout(() => {
+        syncExpenseInputs();
+        updateExpensesSummary();
+      }, 0);
+    }
+
+    function renderPriceCards() {
+      const box = document.getElementById("priceCards");
+      if (!box) return;
+
+      box.innerHTML = PRICE_DETAILS.map((item, index) => `
+      <div class="price-card" onclick="openPriceModal(${index})">
+        <div class="price-card-title">${escapeHtml(item.name)}</div>
+        <div class="price-card-price">${escapeHtml(item.price)}</div>
+        <div class="price-card-hint">Нажми, чтобы посмотреть что входит в услугу</div>
+      </div>
+    `).join("");
+    }
+
+    function openPriceModal(index) {
+      const item = PRICE_DETAILS[index];
+      if (!item) return;
+
+      document.getElementById("priceModalTitle").textContent = item.name;
+      document.getElementById("priceModalPrice").textContent = item.price;
+      document.getElementById("priceModalBody").textContent = item.description;
+      document.getElementById("priceModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePriceModal() {
+      document.getElementById("priceModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function getCategoryLabel(category) {
+      if (category === "chemistry") return "Химия";
+      if (category === "supplies") return "Расходники";
+      if (category === "amortization") return "Амортизация";
+      return category;
+    }
+
+    function getCategoryUnit(category) {
+      if (category === "chemistry") return "мл";
+      return "шт";
+    }
+
+    function getCatalogByCategory(category) {
+      return catalogItems.filter(item => item.category === category);
+    }
+
+    function getCatalogItemById(id) {
+      return catalogItems.find(item => item.id === id);
+    }
+
+    function getCatalogPricePerUnit(item) {
+      if (!item) return 0;
+      const baseQty = Number(item.baseQty) || 0;
+      if (baseQty <= 0) return 0;
+      return (Number(item.price) || 0) / baseQty;
+    }
+
+    function getRemainingForItem(itemId) {
+      const incoming = stockEntries
+        .filter(entry => entry.itemId === itemId)
+        .reduce((sum, entry) => sum + (Number(entry.qty) || 0), 0);
+
+      const spent = expenses.reduce((sum, expense) => {
+        let inside = 0;
+        ["chemistry", "amortization", "supplies"].forEach(sectionName => {
+          const section = expense.sections?.[sectionName];
+          if (!section || !Array.isArray(section.items)) return;
+          section.items.forEach(it => {
+            if (it.itemId === itemId && it.checked) {
+              inside += Number(it.qty) || 0;
+            }
+          });
+        });
+        return sum + inside;
+      }, 0);
+
+      return incoming - spent;
+    }
+
+    function getTotalIncomingForItem(itemId) {
+      return stockEntries
+        .filter(entry => entry.itemId === itemId)
+        .reduce((sum, entry) => sum + (Number(entry.qty) || 0), 0);
+    }
+
+    function isOutOfStock(itemId) {
+      const remaining = getRemainingForItem(itemId);
+      return remaining <= 0;
+    }
+
+    function isLowRemaining(itemId) {
+      const totalIncoming = getTotalIncomingForItem(itemId);
+      const remaining = getRemainingForItem(itemId);
+      if (remaining <= 0) return false;
+
+      const threshold = Math.max(1, totalIncoming * 0.2);
+      return remaining <= threshold;
+    }
+
+    function renderCatalogList() {
+      const box = document.getElementById("catalogList");
+      if (!box) return;
+
+      const items = getCatalogByCategory(currentCatalogTab);
+      const unit = getCategoryUnit(currentCatalogTab);
+
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-box">Пока нет позиций в категории «${getCategoryLabel(currentCatalogTab)}»</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map(item => {
+        const pricePerUnit = getCatalogPricePerUnit(item);
+        return `
+        <div class="catalog-row">
+          <div>
+            <input class="chem-input" type="text" value="${escapeHtml(item.name)}" oninput="updateCatalogItemField('${item.id}', 'name', this.value)">
+            <div class="catalog-info">${formatMoney(pricePerUnit)} за 1 ${unit}</div>
+          </div>
+          <input class="chem-input" type="number" min="0" step="0.01" value="${Number(item.price) || 0}" oninput="updateCatalogItemField('${item.id}', 'price', this.value)">
+          <input class="chem-input" type="number" min="0" step="${currentCatalogTab === 'chemistry' ? '1' : '0.01'}" value="${Number(item.baseQty) || 0}" oninput="updateCatalogItemField('${item.id}', 'baseQty', this.value)">
+          <button class="btn btn-danger" onclick="deleteCatalogItem('${item.id}')">Удалить</button>
+        </div>
+      `;
+      }).join("");
+    }
+
+    function openCatalogModal(tab = "chemistry") {
+      setCatalogTab(tab);
+      document.getElementById("catalogModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCatalogModal() {
+      document.getElementById("catalogModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function setCatalogTab(tab) {
+      currentCatalogTab = tab;
+      ["chemistry", "supplies", "amortization"].forEach(name => {
+        document.getElementById(`catalogTab_${name}`).classList.toggle("active", name === tab);
+      });
+
+      const qtyInput = document.getElementById("catalogNewQty");
+      qtyInput.placeholder = tab === "chemistry" ? "Миллилитры" : "Кол-во";
+      qtyInput.step = tab === "chemistry" ? "1" : "0.01";
+
+      renderCatalogList();
+    }
+
+    function addCatalogItem() {
+      const nameInput = document.getElementById("catalogNewName");
+      const priceInput = document.getElementById("catalogNewPrice");
+      const qtyInput = document.getElementById("catalogNewQty");
+
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value) || 0;
+      const baseQty = Number(qtyInput.value) || 0;
+
+      if (!name) {
+        alert("Введите название позиции");
+        return;
+      }
+
+      if (price <= 0) {
+        alert("Введите цену");
+        return;
+      }
+
+      if (baseQty <= 0) {
+        alert("Введите объём или количество");
+        return;
+      }
+
+      catalogItems.push({
+        id: "item-" + (catalogCounter++),
+        category: currentCatalogTab,
+        name,
+        price,
+        baseQty
+      });
+
+      nameInput.value = "";
+      priceInput.value = "";
+      qtyInput.value = "";
+
+      renderCatalogList();
+      renderExpensesTable();
+      renderStockModal();
+      updateDashboard();
+      saveData();
+    }
+
+    function updateCatalogItemField(itemId, field, value) {
+      const item = getCatalogItemById(itemId);
+      if (!item) return;
+
+      if (field === "name") item.name = value;
+      if (field === "price") item.price = Number(value) || 0;
+      if (field === "baseQty") item.baseQty = Number(value) || 0;
+
+      renderCatalogList();
+      renderExpensesTable();
+      renderStockModal();
+      updateDashboard();
+      saveData();
+    }
+
+    function deleteCatalogItem(itemId) {
+      const index = catalogItems.findIndex(item => item.id === itemId);
+      if (index === -1) return;
+
+      catalogItems.splice(index, 1);
+
+      expenses.forEach(expense => {
+        ["chemistry", "amortization", "supplies"].forEach(sectionName => {
+          const section = expense.sections?.[sectionName];
+          if (!section || !Array.isArray(section.items)) return;
+          section.items = section.items.filter(it => it.itemId !== itemId);
+        });
+      });
+
+      for (let i = stockEntries.length - 1; i >= 0; i--) {
+        if (stockEntries[i].itemId === itemId) {
+          stockEntries.splice(i, 1);
+        }
+      }
+
+      renderCatalogList();
+      renderExpensesTable();
+      renderStockModal();
+      updateDashboard();
+      saveData();
+    }
+
+    function openStockModal(tab = "chemistry") {
+      setStockTab(tab);
+      const dateInput = document.getElementById("stockDate");
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById("stockModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeStockModal() {
+      document.getElementById("stockModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function setStockTab(tab) {
+      currentStockTab = tab;
+      ["chemistry", "supplies", "amortization"].forEach(name => {
+        document.getElementById(`stockTab_${name}`).classList.toggle("active", name === tab);
+      });
+      renderStockModal();
+    }
+
+    function buildStockItemOptions() {
+      const select = document.getElementById("stockItemSelect");
+      if (!select) return;
+
+      const items = getCatalogByCategory(currentStockTab);
+      if (!items.length) {
+        select.innerHTML = `<option value="">Нет позиций</option>`;
+        return;
+      }
+
+      select.innerHTML = items.map(item => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join("");
+    }
+
+    function addStockEntry() {
+      const date = document.getElementById("stockDate").value;
+      const itemId = document.getElementById("stockItemSelect").value;
+      const qty = Number(document.getElementById("stockQty").value) || 0;
+      const note = document.getElementById("stockNote").value.trim();
+
+      if (!date) {
+        alert("Выберите дату");
+        return;
+      }
+
+      if (!itemId) {
+        alert("Выберите позицию");
+        return;
+      }
+
+      if (qty <= 0) {
+        alert("Введите количество прихода");
+        return;
+      }
+
+      stockEntries.unshift({
+        id: "stock-" + (stockEntryCounter++),
+        date,
+        category: currentStockTab,
+        itemId,
+        qty,
+        note
+      });
+
+      document.getElementById("stockQty").value = "";
+      document.getElementById("stockNote").value = "";
+
+      renderStockModal();
+      renderExpensesTable();
+      updateDashboard();
+      saveData();
+    }
+
+    function deleteStockEntry(stockId) {
+      const index = stockEntries.findIndex(item => item.id === stockId);
+      if (index === -1) return;
+
+      stockEntries.splice(index, 1);
+      renderStockModal();
+      renderExpensesTable();
+      updateDashboard();
+      saveData();
+    }
+
+    function renderStockModal() {
+      buildStockItemOptions();
+
+      const stockQtyInput = document.getElementById("stockQty");
+      if (stockQtyInput) {
+        stockQtyInput.placeholder = currentStockTab === "chemistry" ? "Сколько пришло (мл)" : "Сколько пришло";
+        stockQtyInput.step = currentStockTab === "chemistry" ? "1" : "0.01";
+      }
+
+      const summaryBox = document.getElementById("stockSummaryList");
+      const historyBox = document.getElementById("stockHistoryList");
+      if (!summaryBox || !historyBox) return;
+
+      const showLowOnly = document.getElementById("stockLowFilter")?.checked;
+      const items = getCatalogByCategory(currentStockTab);
+      const unit = getCategoryUnit(currentStockTab);
+
+      let summaryRows = items
+        .map(item => {
+          const totalIncoming = getTotalIncomingForItem(item.id);
+          const remaining = getRemainingForItem(item.id);
+          return {
+            item,
+            totalIncoming,
+            remaining,
+            low: isLowRemaining(item.id),
+            out: isOutOfStock(item.id)
+          };
+        })
+        .filter(row => row.totalIncoming > 0 || row.out)
+        .sort((a, b) => {
+          const aState = a.out ? 0 : a.low ? 1 : 2;
+          const bState = b.out ? 0 : b.low ? 1 : 2;
+          if (aState !== bState) return aState - bState;
+          return a.remaining - b.remaining;
+        });
+
+      if (showLowOnly) {
+        summaryRows = summaryRows.filter(row => row.out || row.low);
+      }
+
+      if (!summaryRows.length) {
+        const label = showLowOnly ? "Нет позиций с низким или нулевым остатком" : `Нет остатков по категории «${getCategoryLabel(currentStockTab)}»`;
+        summaryBox.innerHTML = `<div class="empty-box">${label}</div>`;
+      } else {
+        summaryBox.innerHTML = summaryRows.map(row => {
+          const status = row.out ? "Нет на складе" : row.low ? "Мало" : "Нормально";
+          const statusColor = row.out ? "#991b1b" : row.low ? "#b91c1c" : "#166534";
+          return `
+          <div class="stock-summary-row ${row.out || row.low ? "low" : ""}">
+            <div class="stock-badge">${getCategoryLabel(currentStockTab)}</div>
+            <div>
+              <div style="font-weight:800;color:#0f172a;">${escapeHtml(row.item.name)}</div>
+              <div style="font-size:12px;color:#64748b;">Цена за 1 ${unit}: ${formatMoney(getCatalogPricePerUnit(row.item))}</div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:#64748b;">Пришло</div>
+              <div style="font-weight:900;color:#0f172a;">${formatQty(row.totalIncoming)} ${unit}</div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:#64748b;">Остаток</div>
+              <div style="font-weight:900;color:${statusColor};">${formatQty(Math.max(0, row.remaining))} ${unit}</div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:#64748b;">Статус</div>
+              <div style="font-weight:900;color:${statusColor};">${status}</div>
+            </div>
+          </div>
+        `;
+        }).join("");
+      }
+
+      const history = stockEntries.filter(entry => entry.category === currentStockTab);
+
+      if (!history.length) {
+        historyBox.innerHTML = `<div class="empty-box">История прихода пустая</div>`;
+      } else {
+        historyBox.innerHTML = history.map(entry => {
+          const item = getCatalogItemById(entry.itemId);
+          return `
+          <div class="stock-history-row">
+            <div style="font-weight:800;color:#0f172a;">${entry.date || ""}</div>
+            <div>${getCategoryLabel(entry.category)}</div>
+            <div>${escapeHtml(item?.name || "Удалённая позиция")}</div>
+            <div>${formatQty(entry.qty)} ${unit}</div>
+            <button class="btn btn-danger" onclick="deleteStockEntry('${entry.id}')">Удалить</button>
+          </div>
+        `;
+        }).join("");
+      }
+    }
+
+    function getExpenseSectionItems(expense, category) {
+      if (!expense.sections[category]) {
+        expense.sections[category] = {
+          enabled: false,
+          items: []
+        };
+      }
+
+      if (!Array.isArray(expense.sections[category].items)) {
+        expense.sections[category].items = [];
+      }
+
+      return expense.sections[category].items;
+    }
+
+    function ensureExpenseStructure(expense) {
+      if (!expense.sections) expense.sections = {};
+
+      if (!expense.sections.chemistry) expense.sections.chemistry = { enabled: true, items: [] };
+      if (!expense.sections.road) expense.sections.road = { enabled: false, amount: 0, note: "" };
+      if (!expense.sections.amortization) expense.sections.amortization = { enabled: false, items: [] };
+      if (!expense.sections.supplies) expense.sections.supplies = { enabled: false, items: [] };
+
+      if (!Array.isArray(expense.sections.chemistry.items)) expense.sections.chemistry.items = [];
+      if (!Array.isArray(expense.sections.amortization.items)) expense.sections.amortization.items = [];
+      if (!Array.isArray(expense.sections.supplies.items)) expense.sections.supplies.items = [];
+    }
+
+    function syncExpenseItemsWithCatalog(expense, category) {
+      ensureExpenseStructure(expense);
+
+      const currentItems = getExpenseSectionItems(expense, category);
+      const catalog = getCatalogByCategory(category);
+
+      catalog.forEach(item => {
+        const existing = currentItems.find(x => x.itemId === item.id);
+        if (!existing) {
+          currentItems.push({
+            itemId: item.id,
+            checked: false,
+            qty: 0
+          });
+        }
+      });
+
+      expense.sections[category].items = currentItems.filter(x => getCatalogItemById(x.itemId));
+    }
+
+    function renderExpenseCategoryItems(expenseId, category) {
+      const expense = expenses.find(e => e.id === expenseId);
+      if (!expense) return;
+
+      ensureExpenseStructure(expense);
+      syncExpenseItemsWithCatalog(expense, category);
+
+      const box = document.getElementById(
+        category === "chemistry"
+          ? `expenseChemList_${expenseId}`
+          : category === "amortization"
+            ? `expenseAmortizationList_${expenseId}`
+            : `expenseSuppliesList_${expenseId}`
+      );
+
+      if (!box) return;
+
+      const unit = getCategoryUnit(category);
+      const items = expense.sections[category].items;
+
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-box">Сначала добавь позиции в справочник категории «${getCategoryLabel(category)}»</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map((entry, index) => {
+        const item = getCatalogItemById(entry.itemId);
+        const pricePerUnit = getCatalogPricePerUnit(item);
+        const lineTotal = (Number(entry.qty) || 0) * pricePerUnit;
+        const remaining = getRemainingForItem(entry.itemId);
+
+        return `
+        <div class="expense-item-row">
+          <input type="checkbox"
+            ${entry.checked ? "checked" : ""}
+            onchange="updateExpenseCatalogItem('${expenseId}', '${category}', ${index}, 'checked', this.checked)">
+
+          <div>
+            <div class="expense-item-name">${escapeHtml(item?.name || "Удалённая позиция")}</div>
+            <div class="expense-item-meta">
+              ${formatMoney(pricePerUnit)} за 1 ${unit}
+              ${remaining > 0 ? `• Остаток: ${formatQty(remaining)} ${unit}` : `• Остаток: 0 ${unit}`}
+            </div>
+          </div>
+
+          <input class="expense-input"
+            type="number"
+            min="0"
+            step="${category === 'chemistry' ? '1' : '0.01'}"
+            value="${entry.qty ? Number(entry.qty) : ''}"
+            placeholder="${category === 'chemistry' ? 'Сколько потрачено (мл)' : 'Сколько потрачено'}"
+            ${entry.checked ? "" : "disabled"}
+            oninput="updateExpenseCatalogItem('${expenseId}', '${category}', ${index}, 'qty', this.value)">
+
+          <div class="expense-chem-line-sum">${formatMoney(entry.checked ? lineTotal : 0)}</div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    function updateExpenseCatalogItem(expenseId, category, index, field, value) {
+      const expense = expenses.find(e => e.id === expenseId);
+      if (!expense) return;
+
+      ensureExpenseStructure(expense);
+      syncExpenseItemsWithCatalog(expense, category);
+
+      const entry = expense.sections[category].items[index];
+      if (!entry) return;
+
+      if (field === "checked") {
+        entry.checked = !!value;
+        if (!entry.checked) entry.qty = 0;
+      }
+
+      if (field === "qty") {
+        entry.qty = Number(value) || 0;
+      }
+
+      const row = document.querySelector(`tr[data-expense-id="${expenseId}"]`);
+      if (row) {
+        const sectionBox =
+          category === "chemistry"
+            ? row.querySelector(`#expenseChemList_${expenseId}`)
+            : category === "amortization"
+              ? row.querySelector(`#expenseAmortizationList_${expenseId}`)
+              : row.querySelector(`#expenseSuppliesList_${expenseId}`);
+
+        if (sectionBox) {
+          const itemRows = sectionBox.querySelectorAll(".expense-item-row");
+          const itemRow = itemRows[index];
+
+          if (itemRow) {
+            const qtyInput = itemRow.querySelector(".expense-input");
+            const lineSum = itemRow.querySelector(".expense-chem-line-sum");
+
+            const catalogItem = getCatalogItemById(entry.itemId);
+            const pricePerUnit = getCatalogPricePerUnit(catalogItem);
+            const currentLineTotal = entry.checked ? (Number(entry.qty) || 0) * pricePerUnit : 0;
+
+            if (qtyInput) qtyInput.disabled = !entry.checked;
+            if (lineSum) lineSum.textContent = formatMoney(currentLineTotal);
+          }
+        }
+      }
+
+      updateExpenseRow(expenseId, field === "checked");
+      updateExpensesSummary();
+      renderStockModal();
+      updateDashboard();
+      saveData();
+    }
+
+    function calculateExpenseAmount(expense) {
+      ensureExpenseStructure(expense);
+
+      let total = 0;
+
+      ["chemistry", "amortization", "supplies"].forEach(category => {
+        syncExpenseItemsWithCatalog(expense, category);
+
+        expense.sections[category].items.forEach(entry => {
+          if (!entry.checked) return;
+          const catalogItem = getCatalogItemById(entry.itemId);
+          const pricePerUnit = getCatalogPricePerUnit(catalogItem);
+          total += (Number(entry.qty) || 0) * pricePerUnit;
+        });
+      });
+
+      if (expense.sections.road?.enabled) {
+        total += Number(expense.sections.road.amount) || 0;
+      }
+
+      return total;
+    }
+
+    function updateExpenseRow(expenseId, rerenderLists = false) {
+      const expense = expenses.find(e => e.id === expenseId);
+      const row = document.querySelector(`tr[data-expense-id="${expenseId}"]`);
+      if (!expense || !row) return;
+
+      expense.amount = calculateExpenseAmount(expense);
+
+      const sumBox = row.querySelector(".expense-sum-box");
+      if (sumBox) sumBox.textContent = formatMoney(expense.amount);
+
+      if (rerenderLists) {
+        renderExpenseCategoryItems(expenseId, "chemistry");
+        renderExpenseCategoryItems(expenseId, "amortization");
+        renderExpenseCategoryItems(expenseId, "supplies");
+      }
+    }
+
+    function addExpense() {
+      const expense = {
+        id: "expense-" + (expenseCounter++),
+        date: new Date().toISOString().slice(0, 10),
+        sections: {
+          chemistry: { enabled: true, items: [] },
+          road: { enabled: false, amount: 0, note: "" },
+          amortization: { enabled: false, items: [] },
+          supplies: { enabled: false, items: [] }
+        },
+        amount: 0
+      };
+
+      ensureExpenseStructure(expense);
+      syncExpenseItemsWithCatalog(expense, "chemistry");
+      syncExpenseItemsWithCatalog(expense, "amortization");
+      syncExpenseItemsWithCatalog(expense, "supplies");
+
+      expenses.unshift(expense);
+
+      renderExpensesTable();
+      updateExpensesSummary();
+      updateDashboard();
+      saveData();
+    }
+
+    function deleteExpense(expenseId) {
+      const index = expenses.findIndex(e => e.id === expenseId);
+      if (index === -1) return;
+
+      expenses.splice(index, 1);
+      renderExpensesTable();
+      renderStockModal();
+      updateDashboard();
+      saveData();
+    }
+
+    function syncClientInputs() {
+      document.querySelectorAll(".name-input").forEach(input => {
+        input.addEventListener("input", function () {
+          const client = clients.find(c => c.id === this.dataset.id);
+          if (!client) return;
+          client.name = this.value;
+          document.querySelectorAll(`.name-input[data-id="${this.dataset.id}"]`).forEach(el => {
+            if (el !== this) el.value = this.value;
+          });
+          syncIncomeFromClients();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".phone-input").forEach(input => {
+        input.addEventListener("input", function () {
+          const client = clients.find(c => c.id === this.dataset.id);
+          if (!client) return;
+          client.phone = this.value;
+          updatePhoneLinkById(this.dataset.id);
+          saveData();
+        });
+        updatePhoneLinkById(input.dataset.id);
+      });
+
+      document.querySelectorAll(".address-input").forEach(input => {
+        input.addEventListener("input", function () {
+          const client = clients.find(c => c.id === this.dataset.id);
+          if (client) client.address = this.value;
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".date-input").forEach(input => {
+        input.addEventListener("input", function () {
+          const client = clients.find(c => c.id === this.dataset.id);
+          if (client) client.date = this.value;
+          syncIncomeFromClients();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".main-service").forEach(select => {
+        select.addEventListener("change", function () {
+          const client = clients.find(c => c.id === this.dataset.id);
+          if (!client) return;
+          client.serviceValue = this.value;
+          const row = this.closest("tr");
+          row.querySelector(".unit-badge").textContent = getServiceUnitByValue(this.value);
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".service-qty").forEach(input => {
+        input.addEventListener("input", function () {
+          const client = clients.find(c => c.id === this.dataset.id);
+          if (client) client.qty = this.value;
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".paid-select").forEach(select => {
+        select.addEventListener("change", function () {
+          const client = clients.find(c => c.id === this.dataset.id);
+          if (client) client.paid = this.value;
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".extra-check").forEach(check => {
+        check.addEventListener("change", function () {
+          const card = this.closest(".extra-card");
+          const detail = card.querySelector(".extra-detail");
+          const qty = card.querySelector(".extra-qty");
+
+          if (this.checked) {
+            detail.classList.add("open");
+            qty.disabled = false;
+            if (!qty.value || Number(qty.value) === 0) qty.value = 1;
+          } else {
+            detail.classList.remove("open");
+            qty.disabled = true;
+            qty.value = 0;
+          }
+
+          saveExtrasFromDom(this.dataset.id);
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".extra-mode").forEach(select => {
+        if (select.classList.contains("dry-type")) return;
+
+        select.addEventListener("change", function () {
+          const card = this.closest(".extra-card");
+          const price = card.querySelector(".extra-price");
+          if (price) price.value = this.value;
+          const row = this.closest("tr");
+          if (row) saveExtrasFromDom(row.dataset.clientId);
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".extra-qty, .extra-price").forEach(input => {
+        if (input.classList.contains("dry-qty") || input.classList.contains("dry-price")) return;
+
+        input.addEventListener("input", function () {
+          const row = this.closest("tr");
+          if (!row) return;
+          saveExtrasFromDom(row.dataset.clientId);
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".dry-check").forEach(check => {
+        check.addEventListener("change", function () {
+          const card = this.closest(".extra-card");
+          const detail = card.querySelector(".extra-detail");
+          const qty = card.querySelector(".dry-qty");
+
+          if (this.checked) {
+            detail.classList.add("open");
+            qty.disabled = false;
+            if (!qty.value || Number(qty.value) === 0) qty.value = 1;
+          } else {
+            detail.classList.remove("open");
+            qty.disabled = true;
+            qty.value = 0;
+          }
+
+          saveDrycleanFromDom(this.dataset.id);
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".dry-type").forEach(select => {
+        select.addEventListener("change", function () {
+          const card = this.closest(".extra-card");
+          const price = card.querySelector(".dry-price");
+          if (price) price.value = this.value;
+          const row = this.closest("tr");
+          if (row) saveDrycleanFromDom(row.dataset.clientId);
+          updateStats();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".dry-qty, .dry-price, .dry-plus").forEach(input => {
+        input.addEventListener("input", function () {
+          const row = this.closest("tr");
+          if (!row) return;
+          saveDrycleanFromDom(row.dataset.clientId);
+          updateStats();
+          saveData();
+        });
+        input.addEventListener("change", function () {
+          const row = this.closest("tr");
+          if (!row) return;
+          saveDrycleanFromDom(row.dataset.clientId);
+          updateStats();
+          saveData();
+        });
+      });
+    }
+
+    function syncIncomeInputs() {
+      document.querySelectorAll(".income-date").forEach(input => {
+        input.addEventListener("input", function () {
+          const order = incomes.find(i => i.id === this.dataset.id);
+          if (order) {
+            order.orderDate = this.value;
+            saveData();
+          }
+        });
+      });
+
+      document.querySelectorAll(".income-name").forEach(input => {
+        input.addEventListener("input", function () {
+          const order = incomes.find(i => i.id === this.dataset.id);
+          if (order) {
+            order.clientName = this.value;
+            saveData();
+          }
+        });
+      });
+
+      document.querySelectorAll(".income-paid").forEach(select => {
+        select.addEventListener("change", function () {
+          const order = incomes.find(i => i.id === this.dataset.id);
+          if (order) {
+            order.paid = this.value;
+            saveData();
+          }
+        });
+      });
+    }
+
+    function syncExpenseInputs() {
+      document.querySelectorAll(".expense-date").forEach(input => {
+        input.addEventListener("input", function () {
+          const expense = expenses.find(e => e.id === this.dataset.id);
+          if (!expense) return;
+          expense.date = this.value;
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".expense-section-check").forEach(check => {
+        check.addEventListener("change", function () {
+          const expense = expenses.find(e => e.id === this.dataset.id);
+          if (!expense) return;
+
+          ensureExpenseStructure(expense);
+
+          const sectionName = this.dataset.section;
+          if (!expense.sections[sectionName]) return;
+
+          expense.sections[sectionName].enabled = this.checked;
+
+          if (!this.checked) {
+            if (sectionName === "road") {
+              expense.sections.road.amount = 0;
+              expense.sections.road.note = "";
+            } else {
+              (expense.sections[sectionName].items || []).forEach(item => {
+                item.checked = false;
+                item.qty = 0;
+              });
+            }
+          }
+
+          const sectionEl = document.getElementById(`expenseSection_${expense.id}_${sectionName}`);
+          if (sectionEl) {
+            sectionEl.classList.toggle("show", this.checked);
+          }
+
+          updateExpenseRow(expense.id, true);
+          updateExpensesSummary();
+          renderStockModal();
+          updateDashboard();
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".expense-road-note").forEach(input => {
+        input.addEventListener("input", function () {
+          const expense = expenses.find(e => e.id === this.dataset.id);
+          if (!expense) return;
+          ensureExpenseStructure(expense);
+          expense.sections.road.note = this.value;
+          saveData();
+        });
+      });
+
+      document.querySelectorAll(".expense-road-amount").forEach(input => {
+        input.addEventListener("input", function () {
+          const expense = expenses.find(e => e.id === this.dataset.id);
+          if (!expense) return;
+
+          ensureExpenseStructure(expense);
+          expense.sections.road.amount = Number(this.value) || 0;
+
+          updateExpenseRow(expense.id, false);
+          updateExpensesSummary();
+          updateDashboard();
+          saveData();
+        });
+      });
+    }
+
+    function saveExtrasFromDom(clientId) {
+      const client = clients.find(c => c.id === clientId);
+      const row = document.querySelector(`#serviceTableBody tr[data-client-id="${clientId}"]`);
+      if (!client || !row) return;
+
+      const extras = [];
+      row.querySelectorAll('td:nth-child(6) .extra-card').forEach(card => {
+        const checked = card.querySelector(".extra-check").checked;
+        if (!checked) return;
+
+        const modeEl = card.querySelector(".extra-mode");
+        const qtyEl = card.querySelector(".extra-qty");
+        const priceEl = card.querySelector(".extra-price");
+
+        extras.push({
+          name: card.dataset.name,
+          qty: Number(qtyEl?.value || 0),
+          price: Number(priceEl?.value || 0),
+          mode: modeEl ? modeEl.value : null
+        });
+      });
+
+      client.extras = extras;
+      updateExtrasLabel(clientId);
+    }
+
+    function saveDrycleanFromDom(clientId) {
+      const client = clients.find(c => c.id === clientId);
+      const row = document.querySelector(`#serviceTableBody tr[data-client-id="${clientId}"]`);
+      if (!client || !row) return;
+
+      const dryclean = [];
+      row.querySelectorAll('td:nth-child(5) .extra-card').forEach(card => {
+        const checked = card.querySelector(".dry-check").checked;
+        if (!checked) return;
+
+        const typeEl = card.querySelector(".dry-type");
+        const qtyEl = card.querySelector(".dry-qty");
+        const priceEl = card.querySelector(".dry-price");
+        const plusEl = card.querySelector(".dry-plus");
+
+        dryclean.push({
+          name: card.dataset.name,
+          type: typeEl ? typeEl.options[typeEl.selectedIndex].textContent : "",
+          mode: typeEl ? typeEl.value : null,
+          qty: Number(qtyEl?.value || 0),
+          price: Number(priceEl?.value || 0),
+          plus1500: !!plusEl?.checked
+        });
+      });
+
+      client.dryclean = dryclean;
+      updateDrycleanLabel(clientId);
+    }
+
+    function restoreExtrasState() {
+      clients.forEach(client => {
+        const row = document.querySelector(`#serviceTableBody tr[data-client-id="${client.id}"]`);
+        if (!row) return;
+
+        row.querySelectorAll('td:nth-child(6) .extra-card').forEach(card => {
+          (client.extras || []).forEach(savedExtra => {
+            if (card.dataset.name !== savedExtra.name) return;
+
+            const check = card.querySelector(".extra-check");
+            const detail = card.querySelector(".extra-detail");
+            const qty = card.querySelector(".extra-qty");
+            const price = card.querySelector(".extra-price");
+            const mode = card.querySelector(".extra-mode");
+
+            check.checked = true;
+            detail.classList.add("open");
+            qty.disabled = false;
+            qty.value = savedExtra.qty;
+
+            if (mode && savedExtra.mode !== null) mode.value = savedExtra.mode;
+            if (price) price.value = savedExtra.price;
+          });
+        });
+
+        updateExtrasLabel(client.id);
+      });
+    }
+
+    function restoreDrycleanState() {
+      clients.forEach(client => {
+        const row = document.querySelector(`#serviceTableBody tr[data-client-id="${client.id}"]`);
+        if (!row) return;
+
+        row.querySelectorAll('td:nth-child(5) .extra-card').forEach(card => {
+          (client.dryclean || []).forEach(savedDry => {
+            if (card.dataset.name !== savedDry.name) return;
+
+            const check = card.querySelector(".dry-check");
+            const detail = card.querySelector(".extra-detail");
+            const qty = card.querySelector(".dry-qty");
+            const price = card.querySelector(".dry-price");
+            const type = card.querySelector(".dry-type");
+            const plus = card.querySelector(".dry-plus");
+
+            check.checked = true;
+            detail.classList.add("open");
+            qty.disabled = false;
+            qty.value = savedDry.qty;
+
+            if (type && savedDry.mode !== null) type.value = savedDry.mode;
+            if (price) price.value = savedDry.price;
+            if (plus) plus.checked = !!savedDry.plus1500;
+          });
+        });
+
+        updateDrycleanLabel(client.id);
+      });
+    }
+
+    function updateExtrasLabel(clientId) {
+      const row = document.querySelector(`#serviceTableBody tr[data-client-id="${clientId}"]`);
+      if (!row) return;
+
+      const labels = [];
+      row.querySelectorAll('td:nth-child(6) .extra-card').forEach(card => {
+        const checked = card.querySelector(".extra-check").checked;
+        if (!checked) return;
+        const qty = Number(card.querySelector(".extra-qty")?.value || 0);
+        labels.push(`${card.dataset.name} x${qty || 1}`);
+      });
+
+      const labelEl = row.querySelector('td:nth-child(6) .extras-button-label');
+      if (labelEl) {
+        labelEl.textContent = labels.length ? labels.join(", ") : "Выбрать доп. услуги";
+      }
+    }
+
+    function updateDrycleanLabel(clientId) {
+      const row = document.querySelector(`#serviceTableBody tr[data-client-id="${clientId}"]`);
+      if (!row) return;
+
+      const labels = [];
+      row.querySelectorAll('td:nth-child(5) .extra-card').forEach(card => {
+        const checked = card.querySelector(".dry-check").checked;
+        if (!checked) return;
+
+        const qty = Number(card.querySelector(".dry-qty")?.value || 0);
+        const type = card.querySelector(".dry-type");
+        const typeText = type ? type.options[type.selectedIndex].textContent : "";
+        const plus = card.querySelector(".dry-plus")?.checked;
+
+        let text = `${card.dataset.name}`;
+        if (typeText) text += ` ${typeText}`;
+        text += ` x${qty || 1}`;
+        if (plus) text += ` +1500`;
+
+        labels.push(text);
+      });
+
+      const labelEl = row.querySelector('td:nth-child(5) .extras-button-label');
+      if (labelEl) {
+        labelEl.textContent = labels.length ? labels.join(", ") : "Выбрать химчистку";
+      }
+    }
+
+    function getMainServiceTotal(client) {
+      return (Number(client.serviceValue) || 0) * (Number(client.qty) || 0);
+    }
+
+    function getDrycleanTotal(client) {
+      let dryTotal = 0;
+      (client.dryclean || []).forEach(item => {
+        const unitPrice = (Number(item.price) || 0) + (item.plus1500 ? 1500 : 0);
+        dryTotal += (Number(item.qty) || 0) * unitPrice;
+      });
+      return dryTotal;
+    }
+
+    function getExtrasTotal(client) {
+      let extrasTotal = 0;
+      (client.extras || []).forEach(extra => {
+        extrasTotal += (Number(extra.qty) || 0) * (Number(extra.price) || 0);
+      });
+      return extrasTotal;
+    }
+
+    function buildServicesText(client) {
+      const parts = [];
+
+      const mainServiceName = getServiceNameByValue(client.serviceValue);
+      const qty = Number(client.qty) || 0;
+      const unit = getServiceUnitByValue(client.serviceValue);
+      if (qty > 0) {
+        parts.push(`${mainServiceName} — ${qty} ${unit}`);
+      }
+
+      (client.dryclean || []).forEach(item => {
+        const finalPrice = (Number(item.price) || 0) + (item.plus1500 ? 1500 : 0);
+        parts.push(`Химчистка: ${item.name} ${item.type} x${item.qty} (${finalPrice} ₸)`);
+      });
+
+      (client.extras || []).forEach(extra => {
+        parts.push(`Доп: ${extra.name} x${extra.qty} (${extra.price} ₸)`);
+      });
+
+      return parts.join("<br>");
+    }
+
+    function calculateOrderSalaries(order) {
+      const mainWorkersCount = (order.mainWorkers || []).filter(Boolean).length;
+      const dryWorkersCount = (order.dryWorkers || []).filter(Boolean).length;
+
+      const total = Number(order.total) || 0;
+      let mainBase = Number(order.mainTotal) || 0;
+      let dryBase = Number(order.dryTotal) || 0;
+
+      // Фикс: в старых/ручных заказах могла быть только общая сумма,
+      // а mainTotal/dryTotal оставались 0. Тогда зарплата работников не начислялась.
+      // Если химчистки нет, считаем зарплату уборки от общей суммы заказа.
+      if (mainBase <= 0 && dryBase <= 0 && total > 0) {
+        mainBase = total;
+      }
+
+      const mainPercent = getMainServicePercent(order.mainServiceValue, mainWorkersCount);
+      const dryPercent = getDrycleanPercent(dryWorkersCount);
+
+      const mainSalary = Math.round(mainBase * mainPercent / 100);
+      const drySalary = Math.round(dryBase * dryPercent / 100);
+      const totalWorkersSalary = mainSalary + drySalary;
+      const adminSalary = Math.round(total * 7 / 100);
+      const netIncome = total - totalWorkersSalary - adminSalary;
+
+      return {
+        mainSalary,
+        drySalary,
+        totalWorkersSalary,
+        adminSalary,
+        netIncome
+      };
+    }
+
+    function syncIncomeFromClients() {
+      const currentClientIds = clients.map(c => c.id);
+
+      for (let i = incomes.length - 1; i >= 0; i--) {
+        if (!currentClientIds.includes(incomes[i].clientId)) {
+          incomes.splice(i, 1);
+        }
+      }
+
+      clients.forEach(client => {
+        let existingOrder = incomes.find(item => item.clientId === client.id);
+
+        const mainTotal = getMainServiceTotal(client);
+        const dryTotal = getDrycleanTotal(client);
+        const extrasTotal = getExtrasTotal(client);
+        const total = mainTotal + dryTotal + extrasTotal;
+
+        if (existingOrder) {
+          existingOrder.orderDate = client.date || existingOrder.orderDate || new Date().toISOString().slice(0, 16);
+          existingOrder.clientName = client.name || existingOrder.clientName || "";
+          existingOrder.servicesText = buildServicesText(client);
+          existingOrder.mainServiceValue = client.serviceValue || "500";
+          existingOrder.mainTotal = mainTotal;
+          existingOrder.dryTotal = dryTotal;
+          existingOrder.extrasTotal = extrasTotal;
+          existingOrder.total = total;
+          existingOrder.paid = client.paid || existingOrder.paid || "Да";
+
+          if (!Array.isArray(existingOrder.mainWorkers) || existingOrder.mainWorkers.length === 0) {
+            existingOrder.mainWorkers = [""];
+          }
+          if (!Array.isArray(existingOrder.dryWorkers) || existingOrder.dryWorkers.length === 0) {
+            existingOrder.dryWorkers = [""];
+          }
+
+          Object.assign(existingOrder, calculateOrderSalaries(existingOrder));
+        } else {
+          const newOrder = {
+            id: "income-" + (incomeCounter++),
+            orderDate: client.date || new Date().toISOString().slice(0, 16),
+            clientId: client.id,
+            clientName: client.name || "",
+            servicesText: buildServicesText(client),
+            mainServiceValue: client.serviceValue || "500",
+            mainTotal,
+            dryTotal,
+            extrasTotal,
+            total,
+            paid: client.paid || "Да",
+            mainWorkers: [""],
+            dryWorkers: [""],
+            mainSalary: 0,
+            drySalary: 0,
+            totalWorkersSalary: 0,
+            adminSalary: 0,
+            netIncome: 0
+          };
+
+          Object.assign(newOrder, calculateOrderSalaries(newOrder));
+          incomes.push(newOrder);
+        }
+      });
+
+      renderIncomeTable();
+      updateDashboard();
+      saveData();
+    }
+
+    function updateStats() {
+      clients.forEach(client => {
+        const row = document.querySelector(`#serviceTableBody tr[data-client-id="${client.id}"]`);
+        if (!row) return;
+
+        const serviceValue = Number(row.querySelector(".main-service").value) || 0;
+        const qty = Number(row.querySelector(".service-qty").value) || 0;
+        const mainTotal = serviceValue * qty;
+
+        let dryTotal = 0;
+        row.querySelectorAll('td:nth-child(5) .extra-card').forEach(card => {
+          const checked = card.querySelector(".dry-check").checked;
+          if (!checked) return;
+          const dryQty = Number(card.querySelector(".dry-qty").value) || 0;
+          let dryPrice = Number(card.querySelector(".dry-price").value) || 0;
+          const plus = card.querySelector(".dry-plus").checked;
+          if (plus) dryPrice += 1500;
+          dryTotal += dryQty * dryPrice;
+        });
+
+        let extrasTotal = 0;
+        row.querySelectorAll('td:nth-child(6) .extra-card').forEach(card => {
+          const checked = card.querySelector(".extra-check").checked;
+          if (!checked) return;
+          const extraQty = Number(card.querySelector(".extra-qty").value) || 0;
+          const extraPrice = Number(card.querySelector(".extra-price").value) || 0;
+          extrasTotal += extraQty * extraPrice;
+        });
+
+        row.querySelector(".sum-box").textContent = formatMoney(mainTotal + dryTotal + extrasTotal);
+        saveDrycleanFromDom(client.id);
+        saveExtrasFromDom(client.id);
+      });
+
+      syncIncomeFromClients();
+    }
+
+    function renderWorkers(orderId, type) {
+      const order = incomes.find(i => i.id === orderId);
+      const fieldName = type === "dry" ? "dryWorkers" : "mainWorkers";
+      const listId = type === "dry" ? `dryWorkersList-${orderId}` : `mainWorkersList-${orderId}`;
+      const list = document.getElementById(listId);
+
+      if (!order || !list) return;
+
+      if (!Array.isArray(order[fieldName]) || order[fieldName].length === 0) {
+        order[fieldName] = [""];
+      }
+
+      list.innerHTML = order[fieldName].map((worker, index) => `
+      <div class="worker-row">
+        <select class="worker-select" onchange="updateWorker('${orderId}', '${type}', ${index}, this.value)">
+          <option value="">Не выбран</option>
+          ${workers.map(name => `
+            <option value="${escapeHtml(name)}" ${worker === name ? "selected" : ""}>${escapeHtml(name)}</option>
+          `).join("")}
+        </select>
+        ${index === 0
+          ? `<button class="worker-btn worker-add" onclick="addWorker('${orderId}', '${type}')">+</button>`
+          : `<button class="worker-btn worker-remove" onclick="removeWorker('${orderId}', '${type}', ${index})">−</button>`
+        }
+      </div>
+    `).join("");
+    }
+
+    function addWorker(orderId, type) {
+      const order = incomes.find(i => i.id === orderId);
+      if (!order) return;
+
+      const fieldName = type === "dry" ? "dryWorkers" : "mainWorkers";
+      if (!Array.isArray(order[fieldName])) order[fieldName] = [""];
+      order[fieldName].push("");
+
+      Object.assign(order, calculateOrderSalaries(order));
+      renderIncomeTable();
+      updateDashboard();
+      saveData();
+    }
+
+    function removeWorker(orderId, type, index) {
+      const order = incomes.find(i => i.id === orderId);
+      if (!order) return;
+
+      const fieldName = type === "dry" ? "dryWorkers" : "mainWorkers";
+      order[fieldName].splice(index, 1);
+      if (order[fieldName].length === 0) order[fieldName].push("");
+
+      Object.assign(order, calculateOrderSalaries(order));
+      renderIncomeTable();
+      updateDashboard();
+      saveData();
+    }
+
+    function updateWorker(orderId, type, index, value) {
+      const order = incomes.find(i => i.id === orderId);
+      if (!order) return;
+
+      const fieldName = type === "dry" ? "dryWorkers" : "mainWorkers";
+      if (!Array.isArray(order[fieldName])) order[fieldName] = [""];
+      order[fieldName][index] = value;
+
+      Object.assign(order, calculateOrderSalaries(order));
+      updateDashboard();
+      saveData();
+
+      const row = document.querySelector(`tr[data-income-id="${orderId}"]`);
+      if (!row) return;
+
+      const salaryBoxes = row.querySelectorAll(".salary-box");
+      if (salaryBoxes[0]) salaryBoxes[0].textContent = formatMoney(order.mainSalary || 0);
+      if (salaryBoxes[1]) salaryBoxes[1].textContent = formatMoney(order.drySalary || 0);
+      if (salaryBoxes[2]) salaryBoxes[2].textContent = formatMoney(order.adminSalary || 0);
+      if (salaryBoxes[3]) salaryBoxes[3].textContent = formatMoney(order.netIncome || 0);
+    }
+
+    function renderWorkersManager() {
+      const box = document.getElementById("workersManagerList");
+      if (!box) return;
+
+      box.innerHTML = workers.map((name, index) => `
+      <div class="worker-chip">
+        <span>${escapeHtml(name)}</span>
+        <button type="button" onclick="removeWorkerFromList(${index})">×</button>
+      </div>
+    `).join("");
+    }
+
+    function addWorkerToList() {
+      const input = document.getElementById("newWorkerName");
+      if (!input) return;
+
+      const name = input.value.trim();
+      if (!name) return;
+
+      if (workers.includes(name)) {
+        alert("Такой работник уже есть");
+        return;
+      }
+
+      workers.push(name);
+      input.value = "";
+
+      renderWorkersManager();
+      renderIncomeTable();
+      updateDashboard();
+      saveData();
+    }
+
+    function removeWorkerFromList(index) {
+      const removedName = workers[index];
+      if (!removedName) return;
+
+      workers.splice(index, 1);
+
+      incomes.forEach(order => {
+        order.mainWorkers = (order.mainWorkers || []).map(w => w === removedName ? "" : w);
+        order.dryWorkers = (order.dryWorkers || []).map(w => w === removedName ? "" : w);
+        Object.assign(order, calculateOrderSalaries(order));
+      });
+
+      renderWorkersManager();
+      renderIncomeTable();
+      updateDashboard();
+      saveData();
+    }
+
+    function getTotalExpenses() {
+      return expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    function updateExpensesSummary() {
+      const total = expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const box = document.getElementById("expensesTotalBox");
+      if (box) box.textContent = formatMoney(total);
+    }
+
+    function updateDashboard() {
+      const totalIncome = incomes.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+
+      const totalWorkersSalary = incomes.reduce((sum, order) => {
+        Object.assign(order, calculateOrderSalaries(order));
+        return sum + (Number(order.totalWorkersSalary) || 0);
+      }, 0);
+
+      const adminSalary = incomes.reduce((sum, order) => {
+        Object.assign(order, calculateOrderSalaries(order));
+        return sum + (Number(order.adminSalary) || 0);
+      }, 0);
+
+      const totalExpenses = getTotalExpenses();
+      const netIncome = totalIncome - totalWorkersSalary - adminSalary - totalExpenses;
+
+      const totalIncomeEl = document.getElementById("statTotalIncome");
+      const workersSalaryEl = document.getElementById("statWorkersSalary");
+      const adminSalaryEl = document.getElementById("statAdminSalary");
+      const netEl = document.getElementById("statNetIncome");
+
+      if (totalIncomeEl) totalIncomeEl.textContent = formatMoney(totalIncome);
+      if (workersSalaryEl) workersSalaryEl.textContent = formatMoney(totalWorkersSalary);
+      if (adminSalaryEl) adminSalaryEl.textContent = formatMoney(adminSalary);
+      if (netEl) netEl.textContent = formatMoney(netIncome);
+
+      renderWorkersManager();
+      updateExpensesSummary();
+    }
+
+    function filterById() {
+      const value = document.getElementById("searchId").value.trim().toLowerCase();
+      document.querySelectorAll("#basicTableBody tr, #serviceTableBody tr").forEach(row => {
+        const id = (row.dataset.clientId || "").toLowerCase();
+        row.style.display = !value || id.includes(value) ? "" : "none";
+      });
+    }
+
+    function addClient() {
+      clients.unshift({
+        id: String(clientCounter++),
+        name: "",
+        phone: "",
+        address: "",
+        date: "",
+        serviceValue: "500",
+        qty: "",
+        paid: "Да",
+        extras: [],
+        dryclean: []
+      });
+
+      renderTables();
+      saveData();
+    }
+
+    function deleteClient(clientId) {
+      const index = clients.findIndex(c => c.id === clientId);
+      if (index === -1) return;
+
+      if (confirm(`Удалить клиента ${escapeHtml(clients[index].name || "Без имени")} (ID: ${clientId})?`)) {
+        clients.splice(index, 1);
+        renderTables();
+        saveData();
+      }
+    }
+
+    function exportData() {
+      return {
+        clientCounter,
+        incomeCounter,
+        expenseCounter,
+        catalogCounter,
+        stockEntryCounter,
+        clients: JSON.parse(JSON.stringify(clients)),
+        incomes: JSON.parse(JSON.stringify(incomes)),
+        workers: JSON.parse(JSON.stringify(workers)),
+        expenses: JSON.parse(JSON.stringify(expenses)),
+        catalogItems: JSON.parse(JSON.stringify(catalogItems)),
+        stockEntries: JSON.parse(JSON.stringify(stockEntries))
+      };
+    }
+
+    function applyData(data) {
+      clientCounter = Number(data.clientCounter) || 1003;
+      incomeCounter = Number(data.incomeCounter) || 1;
+      expenseCounter = Number(data.expenseCounter) || 1;
+      catalogCounter = Number(data.catalogCounter) || 1;
+      stockEntryCounter = Number(data.stockEntryCounter) || 1;
+
+      clients.length = 0;
+      incomes.length = 0;
+      workers.length = 0;
+      expenses.length = 0;
+      catalogItems.length = 0;
+      stockEntries.length = 0;
+
+      (data.clients || []).forEach(item => clients.push(item));
+      (data.incomes || []).forEach(item => incomes.push(item));
+      (data.workers || []).forEach(item => workers.push(item));
+      (data.expenses || []).forEach(item => expenses.push(item));
+      (data.catalogItems || []).forEach(item => catalogItems.push(item));
+      (data.stockEntries || []).forEach(item => stockEntries.push(item));
+
+      expenses.forEach(expense => {
+        ensureExpenseStructure(expense);
+        syncExpenseItemsWithCatalog(expense, "chemistry");
+        syncExpenseItemsWithCatalog(expense, "amortization");
+        syncExpenseItemsWithCatalog(expense, "supplies");
+        expense.amount = calculateExpenseAmount(expense);
+      });
+    }
+
+    function updateSyncStatus(text, isOk = true) {
+      const box = document.getElementById("syncStatus");
+      if (!box) return;
+      box.textContent = text;
+      box.style.background = isOk ? "rgba(34, 197, 94, 0.18)" : "rgba(239, 68, 68, 0.18)";
+      box.style.borderColor = isOk ? "rgba(34, 197, 94, 0.45)" : "rgba(239, 68, 68, 0.45)";
+      box.style.color = isOk ? "#22c55e" : "#ef4444";
+      box.title = text;
+      console.log("[SyncStatus]", text);
+    }
+
+    function hasFirebaseConfig() {
+      const hasAllFields = !!(
+        FIREBASE_CONFIG.apiKey &&
+        !String(FIREBASE_CONFIG.apiKey).includes("PASTE_YOUR_") &&
+        FIREBASE_CONFIG.projectId &&
+        !String(FIREBASE_CONFIG.projectId).includes("PASTE_YOUR_") &&
+        FIREBASE_CONFIG.appId &&
+        !String(FIREBASE_CONFIG.appId).includes("PASTE_YOUR_")
+      );
+      console.log("Firebase конфиг проверка:", {
+        apiKey: !!FIREBASE_CONFIG.apiKey,
+        projectId: !!FIREBASE_CONFIG.projectId,
+        appId: !!FIREBASE_CONFIG.appId,
+        hasAllFields
+      });
+      return hasAllFields;
+    }
+
+    function initFirebase() {
+      console.log("initFirebase: начинаем инициализацию");
+
+      if (!hasFirebaseConfig()) {
+        console.warn("initFirebase: Firebase конфигурация не заполнена");
+        updateSyncStatus("Нет конфиг Firebase (локально только)", false);
+        return false;
+      }
+
+      try {
+        console.log("initFirebase: конфигурация проверена, инициализируем Firebase");
+
+        if (!firebaseApp) {
+          console.log("initFirebase: инициализируем Firebase app");
+          firebaseApp = initializeApp(FIREBASE_CONFIG);
+          firebaseAnalytics = getAnalytics(firebaseApp);
+          console.log("initFirebase: Firebase app и Analytics инициализированы");
+        } else {
+          console.log("initFirebase: Firebase уже инициализирован");
+        }
+
+        if (!firebaseDb) {
+          firebaseDb = getFirestore(firebaseApp);
+          console.log("initFirebase: Firestore получен");
+        }
+
+        // Режим оффлайна
+        enableIndexedDbPersistence(firebaseDb).catch((error) => {
+          console.log("initFirebase: оффлайн режим уже включен или не поддерживается:", error?.message);
+        });
+
+        firebaseEnabled = true;
+        firebaseInitialized = true;
+        updateSyncStatus("Firebase: подключен ✓");
+        console.log("initFirebase: Firebase полностью готов");
+
+        // Слушать real-time обновления
+        listenToFirebaseChanges();
+        return true;
+      } catch (error) {
+        console.error("initFirebase: ошибка инициализации Firebase:", error?.message, error?.code, error);
+        updateSyncStatus("Firebase: ошибка подключения", false);
+        return false;
+      }
+    }
+
+    function listenToFirebaseChanges() {
+      if (!firebaseDb) return;
+
+      // Отписываемся от предыдущего слушателя
+      if (firebaseUnsubscribe) {
+        firebaseUnsubscribe();
+      }
+
+      const docRef = doc(firebaseDb, FIREBASE_SETTINGS.collection, FIREBASE_SETTINGS.documentId);
+
+      firebaseUnsubscribe = onSnapshot(
+        docRef,
+        { includeMetadataChanges: true },
+        async (snap) => {
+          if (!snap.exists()) return;
+
+          const remote = snap.data()?.payload;
+          const remoteTime = snap.data()?.updatedAt?.toMillis?.() || 0;
+
+          // Обновляем данные только если они изменились удаленно
+          if (remoteTime > lastLocalSyncTime + 1000) {
+            isApplyingRemoteData = true;
+            applyData(remote);
+            cleanupOldDemoData();
+            renderTables();
+            syncIncomeFromClients();
+            renderExpensesTable();
+            renderPriceCards();
+            switchView();
+            renderWorkersManager();
+            updateDashboard();
+            updateSyncStatus("Firebase: синхронизировано ✓");
+            isApplyingRemoteData = false;
+          }
+        },
+        (error) => {
+          console.error("Ошибка слушателя Firebase:", error);
+          updateSyncStatus("Firebase: ошибка синхронизации", false);
+        }
+      );
+    }
+
+    async function loadFirebaseData() {
+      if (!firebaseEnabled || !firebaseDb) {
+        console.log("Firebase не включена, используем localStorage");
+        return false;
+      }
+
+      try {
+        updateSyncStatus("Firebase: загрузка...");
+        const docRef = doc(firebaseDb, FIREBASE_SETTINGS.collection, FIREBASE_SETTINGS.documentId);
+
+        const snap = await Promise.race([
+          getDoc(docRef),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 5000))
+        ]);
+
+        if (!snap.exists()) {
+          console.log("Firebase документ не существует");
+          updateSyncStatus("Firebase: база пуста (создам при сохранении)");
+          return false;
+        }
+
+        const remote = snap.data()?.payload;
+        if (!remote) {
+          console.log("Firebase: нет данных в payload");
+          updateSyncStatus("Firebase: база пуста");
+          return false;
+        }
+
+        isApplyingRemoteData = true;
+        lastLocalSyncTime = Date.now();
+        applyData(remote);
+        cleanupOldDemoData();
+        renderTables();
+        syncIncomeFromClients();
+        renderExpensesTable();
+        renderPriceCards();
+        switchView();
+        renderWorkersManager();
+        updateDashboard();
+        updateSyncStatus("Firebase: данные загружены ✓");
+        return true;
+      } catch (error) {
+        console.error("Ошибка загрузки Firebase:", error?.message, error?.code);
+        const msg = error?.message === "Timeout" 
+          ? "Firebase: timeout загрузки (используем локальные данные)"
+          : "Firebase: ошибка загрузки";
+        updateSyncStatus(msg, false);
+        return false;
+      } finally {
+        isApplyingRemoteData = false;
+      }
+    }
+
+    async function saveFirebaseNow() {
+      if (!firebaseEnabled || !firebaseDb || isApplyingRemoteData) {
+        console.log("saveFirebaseNow: пропуск - firebaseEnabled:", firebaseEnabled, "firebaseDb:", !!firebaseDb, "isApplyingRemoteData:", isApplyingRemoteData);
+        return false;
+      }
+
+      try {
+        console.log("saveFirebaseNow: начинаем сохранение");
+        updateSyncStatus("Firebase: сохранение...");
+        lastLocalSyncTime = Date.now();
+
+        const docRef = doc(firebaseDb, FIREBASE_SETTINGS.collection, FIREBASE_SETTINGS.documentId);
+        const data = exportData();
+
+        console.log("saveFirebaseNow: данные для сохранения:", {
+          collection: FIREBASE_SETTINGS.collection,
+          documentId: FIREBASE_SETTINGS.documentId,
+          dataSize: JSON.stringify(data).length
+        });
+
+        await Promise.race([
+          setDoc(docRef, {
+            payload: data,
+            updatedAt: serverTimestamp(),
+            localTimestamp: Date.now(),
+            deviceId: navigator.userAgent.substring(0, 100)
+          }, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 5000))
+        ]);
+
+        console.log("saveFirebaseNow: сохранение успешно");
+        updateSyncStatus("Firebase: синхронизировано ✓");
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        return true;
+      } catch (error) {
+        console.error("saveFirebaseNow: ошибка сохранения:", error?.message, error?.code, error);
+
+        // Сохраняем локально как fallback
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(exportData()));
+
+        const errorMsg = error.code === "permission-denied"
+          ? "Firebase: доступ запрещён (проверьте правила)"
+          : error.code === "not-found"
+          ? "Firebase: база не найдена"
+          : error.message === "Timeout"
+          ? "Firebase: timeout (сохранено локально)"
+          : "Firebase: ошибка сохранения";
+
+        updateSyncStatus(errorMsg, false);
+        return false;
+      }
+    }
+
+    function cleanupOldDemoData() {
+      // Удаляет demo данные если есть реальные данные
+      const demoIds = ["1001", "1002"];
+      for (let i = clients.length - 1; i >= 0; i--) {
+        if (demoIds.includes(clients[i].id)) {
+          clients.splice(i, 1);
+        }
+      }
+    }
+
+    function queueFirebaseSave() {
+      if (!firebaseEnabled || isApplyingRemoteData) {
+        console.log("queueFirebaseSave: пропуск - firebaseEnabled:", firebaseEnabled, "isApplyingRemoteData:", isApplyingRemoteData);
+        return;
+      }
+
+      console.log("queueFirebaseSave: планируем сохранение через 500ms");
+      clearTimeout(firebaseSaveTimer);
+      firebaseSaveTimer = setTimeout(async () => {
+        console.log("queueFirebaseSave: выполняем отложенное сохранение");
+        await saveFirebaseNow();
+      }, 500);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(exportData()));
+      lastLocalSyncTime = Date.now();
+      queueFirebaseSave();
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+
+      try {
+        const data = JSON.parse(raw);
+        applyData(data);
+        return true;
+      } catch (e) {
+        console.error("Ошибка загрузки localStorage:", e);
+        return false;
+      }
+    }
+
+    function seedDemoData() {
+      clients.push(
+        {
+          id: "1001",
+          name: "Алина",
+          phone: "77071234567",
+          address: "ул. Абая 15",
+          date: "",
+          serviceValue: "500",
+          qty: "50",
+          paid: "Да",
+          extras: [],
+          dryclean: []
+        },
+        {
+          id: "1002",
+          name: "Диас",
+          phone: "77015554433",
+          address: "мкр. Орбита 8",
+          date: "",
+          serviceValue: "950",
+          qty: "80",
+          paid: "Да",
+          extras: [
+            { name: "Мойка окон", qty: 1, price: 4000, mode: "4000" }
+          ],
+          dryclean: [
+            { name: "Диван", type: "3-х местный", mode: "10500", qty: 1, price: 10500, plus1500: true }
+          ]
+        }
+      );
+
+      workers.push("Арай", "Нурсултан", "Диана");
+
+      catalogItems.push(
+        { id: "item-1", category: "chemistry", name: "LAUN", price: 2960, baseQty: 5000 },
+        { id: "item-2", category: "chemistry", name: "PRO Grass", price: 3711, baseQty: 5000 },
+        { id: "item-3", category: "chemistry", name: "Wc GEL", price: 3957, baseQty: 5000 },
+
+        { id: "item-4", category: "supplies", name: "Швабра", price: 4000, baseQty: 1 },
+        { id: "item-5", category: "supplies", name: "Ведро", price: 2500, baseQty: 1 },
+        { id: "item-6", category: "supplies", name: "Тряпки", price: 1500, baseQty: 5 },
+
+        { id: "item-7", category: "amortization", name: "Пылесос", price: 80000, baseQty: 1 },
+        { id: "item-8", category: "amortization", name: "Пароочиститель", price: 65000, baseQty: 1 }
+      );
+
+      catalogCounter = 9;
+
+      stockEntries.push(
+        { id: "stock-1", date: new Date().toISOString().slice(0, 10), category: "chemistry", itemId: "item-1", qty: 5000, note: "Приход" },
+        { id: "stock-2", date: new Date().toISOString().slice(0, 10), category: "chemistry", itemId: "item-2", qty: 5000, note: "Приход" },
+        { id: "stock-3", date: new Date().toISOString().slice(0, 10), category: "supplies", itemId: "item-4", qty: 2, note: "Новая" },
+        { id: "stock-4", date: new Date().toISOString().slice(0, 10), category: "amortization", itemId: "item-7", qty: 1, note: "Основной" }
+      );
+
+      stockEntryCounter = 5;
+
+      const expense1 = {
+        id: "expense-1",
+        date: new Date().toISOString().slice(0, 10),
+        sections: {
+          chemistry: {
+            enabled: true,
+            items: [
+              { itemId: "item-1", checked: true, qty: 200 },
+              { itemId: "item-2", checked: true, qty: 100 }
+            ]
+          },
+          road: { enabled: true, amount: 3000, note: "До клиента" },
+          amortization: { enabled: false, items: [] },
+          supplies: { enabled: false, items: [] }
+        },
+        amount: 0
+      };
+
+      const expense2 = {
+        id: "expense-2",
+        date: new Date().toISOString().slice(0, 10),
+        sections: {
+          chemistry: { enabled: false, items: [] },
+          road: { enabled: false, amount: 0, note: "" },
+          amortization: {
+            enabled: true,
+            items: [
+              { itemId: "item-7", checked: true, qty: 0.05 },
+              { itemId: "item-8", checked: false, qty: 0 }
+            ]
+          },
+          supplies: {
+            enabled: true,
+            items: [
+              { itemId: "item-4", checked: true, qty: 1 },
+              { itemId: "item-5", checked: false, qty: 0 },
+              { itemId: "item-6", checked: true, qty: 2 }
+            ]
+          }
+        },
+        amount: 0
+      };
+
+      ensureExpenseStructure(expense1);
+      ensureExpenseStructure(expense2);
+
+      syncExpenseItemsWithCatalog(expense1, "chemistry");
+      syncExpenseItemsWithCatalog(expense1, "amortization");
+      syncExpenseItemsWithCatalog(expense1, "supplies");
+
+      syncExpenseItemsWithCatalog(expense2, "chemistry");
+      syncExpenseItemsWithCatalog(expense2, "amortization");
+      syncExpenseItemsWithCatalog(expense2, "supplies");
+
+      expense1.amount = calculateExpenseAmount(expense1);
+      expense2.amount = calculateExpenseAmount(expense2);
+
+      expenses.push(expense1, expense2);
+      expenseCounter = 3;
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closePriceModal();
+        closeCatalogModal();
+        closeStockModal();
+      }
+    });
+
+    // Отслеживаем подключение к интернету
+    window.addEventListener("online", async () => {
+      console.log("Интернет подключен");
+      updateSyncStatus("Firebase: подключение...");
+      await saveFirebaseNow();
+      listenToFirebaseChanges();
+    });
+
+    window.addEventListener("offline", () => {
+      console.log("Интернет отключен");
+      updateSyncStatus("Оффлайн режим (данные сохраняются локально)", false);
+    });
+
+    // Инструменты отладки и синхронизации
+    window.manualSync = async function() {
+      console.log("Запрос ручной синхронизации...");
+      updateSyncStatus("Firebase: принудительна синхронизация...");
+      
+      // Сначала загрузим из облака
+      if (firebaseEnabled && firebaseDb) {
+        await loadFirebaseData();
+      }
+      
+      // Потом сохраним локальное
+      await saveFirebaseNow();
+    };
+
+    window.toggleDebug = function() {
+      const debugPanel = document.getElementById("debugPanel");
+      if (debugPanel) {
+        debugPanel.style.display = debugPanel.style.display === "none" ? "block" : "none";
+      } else {
+        showDebugPanel();
+      }
+    };
+
+    window.showDebugPanel = function() {
+      if (document.getElementById("debugPanel")) return;
+      
+      const panel = document.createElement("div");
+      panel.id = "debugPanel";
+      panel.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #1e1e1e;
+        color: #00ff00;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #22c55e;
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        max-width: 400px;
+        max-height: 300px;
+        overflow: auto;
+        z-index: 10000;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      `;
+      
+      const info = {
+        "Firebase включён": firebaseEnabled ? "ДА ✓" : "НЕТ ✗",
+        "Конфигурация": hasFirebaseConfig() ? "OK ✓" : "НЕТ ✗",
+        "Слушатель активен": !!firebaseUnsubscribe ? "ДА ✓" : "НЕТ ✗",
+        "Клиентов": clients.length,
+        "Заказов": incomes.length,
+        "Расходов": expenses.length,
+        "LS размер": (JSON.stringify(exportData()).length / 1024).toFixed(2) + " KB",
+        "Последняя синхр": new Date(lastLocalSyncTime).toLocaleTimeString("ru-RU"),
+      };
+      
+      let html = "<strong>📊 Статус приложения</strong><br><br>";
+      for (const [key, value] of Object.entries(info)) {
+        html += `<div><span style="color: #64b5f6;">${key}:</span> ${value}</div>`;
+      }
+      
+      html += `<br><button onclick="manualSync()" style="
+        background: #22c55e;
+        color: #000;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 10px;
+        width: 100%;
+      ">🔄 Синхронизировать сейчас</button>`;
+      
+      html += `<br><button onclick="document.getElementById('debugPanel').style.display='none'" style="
+        background: #ef4444;
+        color: #fff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 8px;
+        width: 100%;
+      ">✕ Закрыть</button>`;
+      
+      panel.innerHTML = html;
+      document.body.appendChild(panel);
+    };
+
+    // Экспорт глобальных функций для inline onclick
+    if (typeof window !== "undefined") {
+      const toExport = [
+        "openScreen", "switchView", "addClient", "deleteClient", "addWorkerToList", "openCatalogModal", "openStockModal", "addExpense",
+        "closePriceModal", "closeCatalogModal", "setCatalogTab", "addCatalogItem", "closeStockModal", "setStockTab",
+        "addStockEntry", "toggleExtrasPopup", "addWorker", "removeWorker", "updateWorker", "removeWorkerFromList", "deleteExpense",
+        "openPriceModal", "deleteCatalogItem", "deleteStockEntry"
+      ];
+      toExport.forEach(fn => {
+        if (typeof eval(fn) === "function") {
+          window[fn] = eval(fn);
+        }
+      });
+
+      // Уже есть window.manualSync и window.toggleDebug
+      if (typeof openScreen === "function") window.openScreen = openScreen;
+      if (typeof switchView === "function") window.switchView = switchView;
+      if (typeof addClient === "function") window.addClient = addClient;
+      if (typeof deleteClient === "function") window.deleteClient = deleteClient;
+      if (typeof addWorkerToList === "function") window.addWorkerToList = addWorkerToList;
+    }
+
+    // Инициализация
+    initFirebase();
+    loadFirebaseData().then(success => {
+      if (!success) {
+        if (!loadData()) {
+          seedDemoData();
+        }
+      }
+      renderTables();
+      syncIncomeFromClients();
+      renderExpensesTable();
+      renderPriceCards();
+      switchView();
+      renderWorkersManager();
+      updateDashboard();
+    });
+  </script>
+</body>
+
+</html>
